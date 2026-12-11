@@ -1,0 +1,4 @@
+/* GymOn on the Apple Watch, uk: Info.plist. Written by ios/ci/watch-strings.mjs. */
+
+"NSHealthShareUsageDescription" = "GymOn показує пульс під час тренування і біля кожного підходу, а для пульсових зон використовує твою дату народження.";
+"NSHealthUpdateUsageDescription" = "GymOn зберігає тренування в Apple Здоров’я, якщо ти це ввімкнеш.";

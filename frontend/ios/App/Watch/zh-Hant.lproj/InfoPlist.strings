@@ -1,0 +1,4 @@
+/* GymOn on the Apple Watch, zh-Hant: Info.plist. Written by ios/ci/watch-strings.mjs. */
+
+"NSHealthShareUsageDescription" = "GymOn 會在訓練中和每組旁顯示你的心率，並用你的出生日期計算心率區間。";
+"NSHealthUpdateUsageDescription" = "開啟後，GymOn 會把訓練儲存到 Apple 健康。";

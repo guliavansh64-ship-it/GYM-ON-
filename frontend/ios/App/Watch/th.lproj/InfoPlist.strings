@@ -1,0 +1,4 @@
+/* GymOn on the Apple Watch, th: Info.plist. Written by ios/ci/watch-strings.mjs. */
+
+"NSHealthShareUsageDescription" = "GymOn แสดงอัตราการเต้นของหัวใจระหว่างออกกำลังกายและข้างแต่ละเซ็ต และใช้วันเกิดของคุณสำหรับโซนหัวใจ";
+"NSHealthUpdateUsageDescription" = "GymOn บันทึกการฝึกลงใน Apple Health เมื่อคุณเปิดใช้";

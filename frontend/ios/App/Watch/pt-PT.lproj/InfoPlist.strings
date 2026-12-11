@@ -1,0 +1,4 @@
+/* GymOn on the Apple Watch, pt-PT: Info.plist. Written by ios/ci/watch-strings.mjs. */
+
+"NSHealthShareUsageDescription" = "O GymOn mostra a tua frequência cardíaca durante o treino e junto a cada série, e usa a tua data de nascimento para as zonas cardíacas.";
+"NSHealthUpdateUsageDescription" = "O GymOn guarda os teus treinos no Apple Saúde se o ativares.";
