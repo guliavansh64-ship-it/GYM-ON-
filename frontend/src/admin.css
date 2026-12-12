@@ -323,3 +323,51 @@
 @media (prefers-reduced-motion:reduce){
   .adm-slider-track,.adm-slide,.adm-dot,.adm-tab,.adm-kpi{transition:none}
 }
+
+/* Notification service and subscription admin tables */
+.adm-notify-table{width:100%;border-collapse:collapse;font-size:var(--fs-footnote);min-width:620px}
+.adm-notify-table th,.adm-notify-table td{padding:8px 9px;text-align:left;vertical-align:middle;border-bottom:var(--hair) solid var(--sep)}
+.adm-notify-table thead th{color:var(--label-2);font-weight:600;white-space:nowrap}
+.adm-notify-table tbody th{font-weight:600;color:var(--label-2)}
+.adm-notify-table td .field,.adm-notify-table th .field{width:100%;min-width:76px;min-height:38px;padding:6px 8px;background:var(--surface-2);font-size:var(--fs-footnote)}
+.adm-notifications .adm-field{flex:1 1 200px;min-width:150px}
+.adm-notifications textarea.field{width:100%;resize:vertical;background:var(--surface-2);font-size:var(--fs-subhead);line-height:1.45;padding:10px}
+.adm-notifications .qr-canvas{display:block;margin:8px auto;background:#fff;border-radius:8px;image-rendering:pixelated}
+.adm-notifications .adm-result a{color:var(--acc);overflow-wrap:anywhere}
+.adm-notifications .adm-result pre{font:inherit;overflow-wrap:anywhere}
+
+/* Aggregate analytics: responsive cards, accessible chart labels and no user-level drill-down. */
+.adm-analytics{display:flex;flex-direction:column;gap:12px}
+.adm-analytics .card>h2{margin:0 0 4px}
+.adm-analytics-meta{margin-top:10px;color:var(--label-3);font-size:var(--fs-caption)}
+.adm-analytics-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.adm-analytics-metrics.compact{margin-top:12px}
+.adm-analytics-metric{min-width:0;padding:11px 12px;border-radius:12px;background:var(--surface-2);display:flex;flex-direction:column;gap:4px}
+.adm-analytics-metric>span{font-size:var(--fs-caption);line-height:1.3;color:var(--label-2)}
+.adm-analytics-metric>strong{font-size:1.35rem;line-height:1.1;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.adm-analytics-metric>small{font-size:var(--fs-caption2);line-height:1.35;color:var(--label-3)}
+.adm-analytics-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.adm-analytics-chart{min-width:0;padding:16px;border-radius:var(--r-card);border:1px solid var(--raised-line);background:var(--surface)}
+.adm-analytics-chart h3{margin:0;font-size:var(--fs-subhead)}
+.adm-analytics-chart-sub{margin-top:3px;color:var(--label-3);font-size:var(--fs-caption)}
+.adm-analytics-bars{height:132px;display:grid;align-items:end;gap:3px;margin-top:18px;padding:8px 2px 0;border-bottom:1px solid var(--sep)}
+.adm-analytics-bar-wrap{height:100%;display:flex;align-items:flex-end;min-width:0}
+.adm-analytics-bar-wrap span{display:block;width:100%;min-height:0;border-radius:4px 4px 0 0;background:var(--acc);opacity:.82}
+.adm-analytics-axis{display:flex;justify-content:space-between;gap:4px;margin-top:5px;color:var(--label-3);font-size:var(--fs-caption2);font-variant-numeric:tabular-nums}
+.adm-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.adm-analytics-status{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.adm-analytics-status>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:var(--hair) solid var(--sep);font-size:var(--fs-footnote)}
+.adm-analytics-status>div:last-child{border-bottom:0}
+.adm-analytics-status>div>span{color:var(--label-2)}
+.adm-analytics-boundaries>h2{display:flex;align-items:center;gap:8px}
+.adm-analytics-boundaries ul{margin:8px 0 0;padding-inline-start:20px;color:var(--label-2);font-size:var(--fs-footnote);line-height:1.55}
+.adm-analytics-boundaries li+li{margin-top:5px}
+.adm-analytics-boundaries li b{color:var(--label)}
+.adm-analytics-footnote{display:flex;align-items:flex-start;gap:8px;padding:0 4px 4px;color:var(--label-3);font-size:var(--fs-caption);line-height:1.45}
+.adm-analytics-footnote .icn{flex:none;margin-top:1px}
+@media(max-width:640px){.adm-analytics-charts,.adm-analytics-grid{grid-template-columns:1fr}}
+@media(max-width:520px){
+  .adm-notifications .row.between{align-items:flex-start}
+  .adm-notifications .adm-field{min-width:120px}
+  .adm-analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

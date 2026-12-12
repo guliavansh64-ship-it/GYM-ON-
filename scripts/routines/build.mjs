@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Builds opengym.ch/routines from routines/: the list, a page per routine, the submit page, the
+// Builds gymon.toolsnetwork.online/routines from routines/: the list, a page per routine, the submit page, the
 // app's index.json, plan files, the search names and the sitemap. Static files only.
 //
-//   node scripts/routines/build.mjs --out <dir> [--base /routines/] [--origin https://opengym.ch]
+//   node scripts/routines/build.mjs --out <dir> [--base /routines/] [--origin https://gymon.toolsnetwork.online]
 //                                   [--api /routines/api/] [--staging] [--lite <file>]
 //
 // --staging marks every page noindex and shows a banner. --lite also writes the catalogue the
@@ -15,7 +15,7 @@ import { factsOf, indexEntry, planFile, dayLink, loadNames, imageInfo, liteJSON,
 import { listPage, routinePage, submitPage, relatedTo, esc } from './render.mjs'
 
 export function parseArgs(argv) {
-  const o = { base: '/routines/', origin: 'https://opengym.ch', staging: false }
+  const o = { base: '/routines/', origin: 'https://gymon.toolsnetwork.online', staging: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--staging') o.staging = true

@@ -1,4 +1,4 @@
-// opengym.ch has two templates. The home page (index.html) is the landing page. Every other page
+// gymon.toolsnetwork.online has two templates. The home page (index.html) is the landing page. Every other page
 // (docs, API, about, privacy, brand) is a reference page: the site's 1120 px column, a sticky
 // contents column on the left built from the page's own h2/h3, one reading column, and the same
 // phone drawer (.side) built from the same list. All pages share one header and one footer.

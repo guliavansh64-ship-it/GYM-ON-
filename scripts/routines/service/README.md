@@ -1,6 +1,6 @@
 # Routines service
 
-`server.mjs` runs behind `opengym.ch/routines/api/`. It is the only moving part of the routines
+`server.mjs` runs behind `gymon.toolsnetwork.online/routines/api/`. It is the only moving part of the routines
 library; the pages themselves are static files from `node scripts/routines/build.mjs`.
 
 | Route | What it does |
@@ -115,7 +115,7 @@ ssh root@192.168.1.159 'cd /opt/homelab/docker-apps && docker compose -p routine
 ```
 
 `apps/routines-staging/docker-compose.yml` (kept in the homelab repo) runs the container on the
-`homelab-proxy` network with a Traefik router for `Host(opengym.ch) && PathPrefix(<base>)`, so the
+`homelab-proxy` network with a Traefik router for `Host(gymon.toolsnetwork.online) && PathPrefix(<base>)`, so the
 live site and its nginx are never touched.
 
 ### Going live
@@ -130,7 +130,7 @@ live site and its nginx are never touched.
    location = /routines/index.json { add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "public, max-age=3600"; }
    location ^~ /routines/plans/ { add_header Content-Disposition "attachment"; }
    location ^~ /routines/media/ {
-       valid_referers none blocked server_names opengym.ch;
+       valid_referers none blocked server_names gymon.toolsnetwork.online;
        if ($invalid_referer) { return 403; }
        add_header Cross-Origin-Resource-Policy "same-origin" always;
        add_header X-Robots-Tag "noindex, noimageindex" always;
@@ -138,7 +138,7 @@ live site and its nginx are never touched.
    }
    ```
 3. Run the service as `routines` with `SITE_BASE=/routines/`, no `SITE_DIR`, no `ENV_LABEL`, and a
-   Traefik router `Host(opengym.ch) && PathPrefix(/routines/api/)` (priority above the site's).
+   Traefik router `Host(gymon.toolsnetwork.online) && PathPrefix(/routines/api/)` (priority above the site's).
    Stop the staging container first (one Telegram poller per bot).
-4. `website/robots.txt` already lists `https://opengym.ch/routines/sitemap.xml`; the site header
+4. `website/robots.txt` already lists `https://gymon.toolsnetwork.online/routines/sitemap.xml`; the site header
    gets its Routines link from the same deploy (website/*.html).

@@ -7,8 +7,8 @@
  * Runtime-neutral (web crypto + an injected fetch): the browser's admin card and the phone use it. */
 export const OPENROUTER_AUTH = 'https://openrouter.ai/auth';
 export const OPENROUTER_KEYS = 'https://openrouter.ai/api/v1/auth/keys';
-// The phone's way back: an https page on opengym.ch hands the code on to opengym://openrouter,
-// which the system browser session catches (website/openrouter/index.html).
+// Optional phone callback bridge: if PHONE_CALLBACK is configured, the page on gymon.toolsnetwork.online
+// hands the code on to gymon://openrouter (website/openrouter/index.html). PHONE_CALLBACK is currently empty.
 export const PHONE_CALLBACK = '';
 export const APP_RETURN = 'gymon://openrouter';
 

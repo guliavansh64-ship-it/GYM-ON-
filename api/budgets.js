@@ -18,6 +18,8 @@ export const BUDGETS = {
   'sharing.write': { max: 60, windowMs: H },          // connect, change, disconnect, leave
   // Admin
   'admin.gyms': { max: 300, windowMs: H },
+  'admin.analytics': { max: 120, windowMs: H },       // aggregate scan across profiles and saved workouts
+  'admin.delete.prepare': { max: 6, windowMs: H },   // bounded full-data snapshots before account deletion
   'data.admin': { max: 300, windowMs: H },            // ADMIN_DATA_VIEW reads
   // Shared library (docs/dev/SHARED-LIBRARY-API.md)
   'library.list': { max: 600, windowMs: H },

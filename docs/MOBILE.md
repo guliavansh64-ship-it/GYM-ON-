@@ -12,7 +12,7 @@ TestFlight beta) on an iPhone, the APK on Android. Then read
 |---|---|---|
 | **iPhone and iPad** | The [App Store](https://apps.apple.com/app/id6822275400). To test the next version early: the [public TestFlight beta](https://testflight.apple.com/join/RKATb61k) | the App Store or TestFlight |
 | **Apple Watch** | Comes with the iPhone app | with the iPhone app |
-| **Android, APK** | [GitHub release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch). From v1.4.2 in three sizes: Standard (animations at 180 px), Plus (240 px) and HD (360 px, the biggest download) | the app itself, each size to its own kind |
+| **Android, APK** | [GitHub release](https://github.com/DuarteSantos8/openGym/releases/latest) or [gymon.toolsnetwork.online](https://gymon.toolsnetwork.online). From v1.4.2 in three sizes: Standard (animations at 180 px), Plus (240 px) and HD (360 px, the biggest download) | the app itself, each size to its own kind |
 | **Android, Google Play** | Coming: the account has to run a closed test first | Google Play, sharper animations as downloads |
 
 The APK and the Google Play app are signed with the same key, so a phone can move from one to
@@ -275,7 +275,7 @@ that.
   `tools:overrideLibrary` keeps the app at 24 (Android 7.0) and the plugin checks the version
   before touching it.
 - **Privacy link.** Health Connect's "why does this app ask?" link opens the app through the two
-  activity-aliases in the manifest; `MainActivity` then opens https://opengym.ch/privacy, the same
+  activity-aliases in the manifest; `MainActivity` then opens https://gymon.toolsnetwork.online/privacy, the same
   policy the Play listing names (Play requires that).
 
 Worth checking on a real device after changes here: turning it on shows Health Connect's own
@@ -553,82 +553,81 @@ quiet; a black-holed server: posts after the 3 s bound; no server: posts).
 
 A routine (Plan → a routine → **Share with a friend**) or a past workout (History → the workout →
 Workout options → **Share with a friend**, sent as the routine Save as routine would make) goes out
-as `https://opengym.ch/r#<payload>` through the share sheet (`components/RoutineShare.jsx`,
-`src/lib/routine-link.js`). The payload is `1.d.<base64url>`: link format 1, a plan file holding
+as a link through the share sheet (`components/RoutineShare.jsx`, `src/lib/routine-link.js`). In
+the phone app the link uses GymOn's `gymon://r#<payload>` scheme. A self-hosted web app uses its
+own address and hash route (`<server>/#/r/<payload>`). The public routines library also makes
+HTTPS day links at `https://gymon.toolsnetwork.online/r#<payload>`; those open a web preview with
+an **Open in GymOn** button. The payload is `1.d.<base64url>`: link format 1, a plan file holding
 that one routine (same `opengym_plan` version, read by the same `parsePlan`/`mergePlan` as an
 imported file), deflate-raw through `CompressionStream` (`j` = plain JSON where there is none).
-It sits in the URL **fragment**, which browsers never send, so opengym.ch only serves the page. The
-sender's weights ride along only with **Include my weights**, their name only with **Your name**
-(both off by default). Over 2000 characters the share falls back to a plan file of that routine.
+It sits in the URL **fragment**, which browsers never send, so the public site only serves the
+preview page. The sender's weights ride along only with **Include my weights**, their name only
+with **Your name** (both off by default). Over 2000 characters the share falls back to a plan file
+of that routine.
 
-Opening one shows a preview with **Add to my routines**: always a new routine, never over one
-already there ("Push Day (from Alex)", "Push Day 2" when the name is taken), custom exercises
-created like a plan file's. A newer link format than the app reads asks for an update.
+Opening a custom-scheme link in the app shows a preview with **Add to my routines**: always a new
+routine, never over one already there ("Push Day (from Alex)", "Push Day 2" when the name is
+taken), custom exercises created like a plan file's. A newer link format than the app reads asks
+for an update.
 
 | Where | Link | |
 | --- | --- | --- |
-| Website | `https://opengym.ch/r#P` | `website/r/index.html` (served at /r/): the routine by name and sets, Open in GymOn, Get the app, Open in the web app (your server or the demo) |
-| Android | same link | VIEW filter on `MainActivity` (https, opengym.ch, path `/r` and `/r/`, `autoVerify`), so it opens the app directly once opengym.ch serves `/.well-known/assetlinks.json` with the app's signing certificates (Play and sideload). Until then Android may show the page or ask |
-| App | `opengym://r#P` | the website's Open in GymOn; the `opengym` scheme is already registered (CFBundleURLTypes, the VIEW filter for `opengym:`). Read through `@capacitor/app`'s `appUrlOpen` and `getLaunchUrl` (`useRoutineLinks`, waits until the app is set up) |
-| Web app | `<server>/#/r/P` | read before the router sends the unknown route to /home, then the address goes back to `#/plan` |
+| Public website | `https://gymon.toolsnetwork.online/r#P` | `website/r/index.html`: routine preview, **Open in GymOn**, **Get the app**, or open it in your own server / the demo |
+| Android and iPhone app | `gymon://r#P` | The registered GymOn custom URL scheme opens the app; legacy `opengym://r#P` links remain readable |
+| HTTPS from a browser or QR scan | `https://gymon.toolsnetwork.online/r#P` | Opens the website preview. Android has no HTTPS `autoVerify` filter for this host, and the iOS app entitlements do not declare `applinks:gymon.toolsnetwork.online`; use the page's **Open in GymOn** button or GymOn's own QR scanner |
+| Self-hosted web app | `<server>/#/r/P` | Read before the router sends the unknown route to /home, then the address goes back to `#/plan` |
 
-iPhone: without associated domains the https link opens the page in Safari, one more tap to the
-app. Adding `applinks:opengym.ch` (see the NFC notes below) would cover `/r*` too.
+The website publishes `assetlinks.json` and an Apple app-site-association file, but those files alone
+do not make HTTPS links open in the apps. Android needs a matching verified-link intent filter;
+iOS needs the associated-domain entitlement as well as the AASA file. Neither is enabled in the
+current app build, so the custom-scheme flow remains the supported direct-to-app link.
 
 ### Library routines and Plan → Scan a QR code (v1.4.5)
 
-A whole routine from the library (docs/ROUTINES_LIBRARY.md) opens the app like a Spotify link:
-`https://opengym.ch/routines/<slug>/`, tapped or scanned with the phone camera, starts GymOn,
-which fetches `/routines/plans/<slug>.opengym-plan.json` natively (`nativeFetch`, so no CORS in the
-apps), reads it with `parsePlan` and shows the Plan import sheet with **From <author>** (the plan
-file's `from`, or the index entry for older files). Offline, a missing routine or a broken file:
-a sheet with **Open in browser**, which opens `.../<slug>/index.html`, a path neither phone
-claims, so it cannot bounce back into the app (`src/lib/library-link.js`,
-`components/LibraryLink.jsx`). A link into the instance's own library (the Coach's
-`coach.routinesUrl`) is read the same way when something hands it to the app.
-
-| Where | Claimed | |
-| --- | --- | --- |
-| iPhone | `website/.well-known/apple-app-site-association` | `/routines/*`, after excludes for `/routines/`, `index.html`, `submit/*`, `api/*`, `media/*`, `plans/*`, `assets/*`, `covers/*`, `*.json`, `*.xml` and `*/index.html` (first match wins). Must be served as `application/json` at `https://opengym.ch/.well-known/apple-app-site-association`; Apple's CDN caches it, so a change can take a day to reach phones |
-| Android | `pathPattern="/routines/.*/"`, `autoVerify` | the glob's `.*` stops at the next `/`, so one segment plus the slash. An intent filter has no "except": `/routines/submit/` arrives in the app, which opens `/routines/submit/index.html` in the browser |
+The public library is at `https://gymon.toolsnetwork.online/routines/`. The Coach's community index
+is empty by default; an admin can set `https://gymon.toolsnetwork.online/routines/index.json` under
+AI Coach → Advanced → Routines library. The app can recognize a routine page from that configured
+library when it receives the link or scans it inside GymOn, then fetches
+`/routines/plans/<slug>.opengym-plan.json` natively (`nativeFetch`, so no CORS in the apps), reads
+it with `parsePlan` and shows the Plan import sheet with **From <author>** (the plan file's `from`,
+or the index entry for older files). Offline, a missing routine or a broken file: a sheet with
+**Open in browser**, which opens `.../<slug>/index.html` (`src/lib/library-link.js`,
+`components/LibraryLink.jsx`). A system camera or browser opens the website; the apps do not
+currently claim HTTPS library links automatically. A link into a custom library works the same
+way when its index is configured.
 
 **Plan → Scan a QR code** (`components/ScanCode.jsx`) reuses the gym check-in scanner: ML Kit in
 the Play/sideload and iPhone apps, `CameraScan.jsx` with jsQR (or the browser's
-`BarcodeDetector`) on the web and in the F-Droid build, which has no ML Kit (`webScanner()`).
-What it read goes where a tap would (`src/lib/scan-route.js`): `opengym.ch/r#…` to the routine
-preview, a library page to the import sheet, a sticker link (`opengym.ch/nfc?…`, `opengym://…`)
-to the sticker's action, anything else is shown back in a toast ("That's not an GymOn code").
-`src/lib/app-links.test.js` matches the manifest's filters (a port of Android's simple glob) and
-the AASA components against the paths the app handles.
+`BarcodeDetector`) on the web and in the F-Droid build, which has no ML Kit (`webScanner()`). The
+scanner routes `https://gymon.toolsnetwork.online/r#…` to the routine preview; configured library
+pages to the library import sheet; and `gymon://nfc?...` / legacy `opengym://…` to the sticker
+action. Other text is shown back in a toast. The public website hosts AASA and asset-links files,
+but the current phone app builds do not enable HTTPS universal/app links (see above).
 
 ### NFC stickers (v1.4.4)
 
 Settings → Look & Home → **Set up an NFC sticker** writes a blank NTAG sticker (NTAG213 or bigger;
 the link is under 110 bytes) with one NDEF URI record. Two kinds, chosen in the sheet
-(`components/Nfc.jsx`); what a sticker says and does is `src/lib/nfc-tags.js`:
+(`components/Nfc.jsx`); the app writes the custom-scheme URIs below (`src/lib/nfc-tags.js`):
 
 | Sticker | Link | A tap |
 | --- | --- | --- |
-| Start | `https://opengym.ch/nfc?do=start` | starts today's planned session through the usual Start (weigh-in first, if on); a running workout opens instead, never a second one; nothing planned: the Start screen |
-| Check in | `https://opengym.ch/nfc?do=checkin&card=<id>` | the membership code screen (`#/checkin`) on that card; offered only when a code is saved |
-| Machine | `https://opengym.ch/nfc?ex=<exercise id>` | during a workout: jumps to the exercise (`active.cur`), or asks before adding it after the current one; outside: the exercise's details. An exercise the profile lacks: a short toast |
+| Start | `gymon://nfc?do=start` | starts today's planned session through the usual Start (weigh-in first, if on); a running workout opens instead, never a second one; nothing planned: the Start screen |
+| Check in | `gymon://nfc?do=checkin&card=<id>` | the membership code screen (`#/checkin`) on that card; offered only when a code is saved |
+| Machine | `gymon://nfc?ex=<exercise id>` | during a workout: jumps to the exercise (`active.cur`), or asks before adding it after the current one; outside: the exercise's details. An exercise the profile lacks: a short toast |
 
 The same tap within 4 s, or any tap within 1.2 s of the last, is dropped (`tagDebouncer`). A link
 that opens the app before it is set up (cold start, sign-in) waits until it is (`useNfcTagLinks`).
-`opengym://nfc?...`, `opengym://checkin`, `opengym://start` and `opengym://exercise/<id>` are read
-too. Machine stickers come from an exercise's details → **Write NFC sticker for this exercise**.
+Legacy `opengym://nfc?...`, `opengym://checkin`, `opengym://start` and
+`opengym://exercise/<id>` stickers remain readable. Machine stickers come from an exercise's
+details → **Write NFC sticker for this exercise**.
 
-- **Why an https link:** that is what a phone reads with the app closed. Android routes it to the
-  app by the `NDEF_DISCOVERED` filter on `MainActivity` (scheme https, host opengym.ch, path
-  `/nfc`), no App Links verification needed; `NfcTagsPlugin.java` passes it on as its `open`
-  event (kept until the page listens). iOS background tag reading (iPhone XS and newer) only routes
-  web links and universal links, never custom schemes. The app has **no associated domains yet**,
-  so on an iPhone the tap shows a banner that opens `opengym.ch/nfc` in Safari, and that page
-  (`website/nfc/index.html`, served at /nfc) hands the query to the app as `opengym://nfc?...` (CFBundleURLTypes in
-  Info.plist, delivered through `@capacitor/app`'s `appUrlOpen`). A phone without GymOn lands on
-  the same page. To make it one tap on iPhone later: enable Associated Domains on the app id, add
-  `applinks:opengym.ch` to `App.entitlements`, and serve `/.well-known/apple-app-site-association`
-  for `/nfc*` on opengym.ch.
+- **The website bridge is separate.** `https://gymon.toolsnetwork.online/nfc?...` is a browser page
+  that validates the query and hands it to the app as `gymon://nfc?...`. Current app-written
+  stickers use the custom scheme, not this HTTPS page; the domain change does not change their
+  format. The website has an AASA file, but the iPhone app does not currently declare an
+  associated domain, and Android has no HTTPS `NDEF_DISCOVERED` filter. Do not rely on the HTTPS
+  bridge opening the app automatically; use its **Open in GymOn** button.
 - **Writing, Android:** `NfcAdapter.enableReaderMode` while the sheet waits (so the system's tag
   dispatch stays out of it), `Ndef.writeNdefMessage`, or `NdefFormatable.format` for an
   unformatted sticker. `android.permission.NFC` (normal, no prompt) and
@@ -758,7 +757,7 @@ Google Play build come from the same code; how they are built and uploaded is in
 ### Android: sideload the APK
 
 Every release has three signed APKs on [the GitHub release](https://github.com/DuarteSantos8/openGym/releases),
-each with its `.sha256` beside it, and [opengym.ch](https://opengym.ch) links to all three:
+each with its `.sha256` beside it, and [gymon.toolsnetwork.online](https://gymon.toolsnetwork.online) links to all three:
 
 - **`GymOn-X.Y.Z.apk` (Standard):** the exercise animations built in at 180 px, about 315 MB.
 - **`GymOn-Plus-X.Y.Z.apk` (Plus):** the same app with 240 px animations, about 424 MB.

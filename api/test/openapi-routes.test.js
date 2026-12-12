@@ -1,8 +1,8 @@
 /* openapi.yaml says of itself: "Every route the server registers is documented here; if you add
-   a route there, add it here too." Sixteen of them were not — the whole AI Coach surface, user
-   and admin. Nothing was checking, so this does: the route table is one `'METHOD /path':` key per
-   handler in two files, and the spec is one `get:`/`post:` under one path key, both of which can
-   be read without a YAML parser (there is none in this package, by design).
+   a route to a handler map, add it here too." Sixteen Coach routes were missing before this
+   check existed. It reads the single-server route table and the route modules the server composes,
+   then compares them with the spec operations without a YAML parser (there is none in this package,
+   by design).
 
    Plus the trap this test was written after: the doc generator renders the tags it knows and
    drops the rest in silence, so ten documented routes rendered nowhere at all. */
@@ -43,6 +43,9 @@ test('every route the server registers is in openapi.yaml, and nothing else is',
     ...routeKeys(read(path.join(API, 'library', 'moderation.js'))),
     ...routeKeys(read(path.join(API, 'coach', 'routes.js'))),
     ...routeKeys(read(path.join(API, 'integrations', 'routes.js'))),
+    ...routeKeys(read(path.join(API, 'notifications', 'routes.js'))),
+    ...routeKeys(read(path.join(API, 'notifications', 'contact-routes.js'))),
+    ...routeKeys(read(path.join(API, 'subscriptions', 'routes.js'))),
     ...routeKeys(read(path.join(API, 'oidc', 'routes.js'))),
     ...routeKeys(read(path.join(API, 'trainers', 'routes.js'))),
     ...routeKeys(read(path.join(API, 'trainers', 'dashboard-routes.js')))

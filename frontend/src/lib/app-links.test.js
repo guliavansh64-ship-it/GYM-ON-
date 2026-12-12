@@ -1,6 +1,6 @@
-// The links that open the phone apps instead of opengym.ch (lib/routine-link.js, lib/nfc-tags.js,
-// lib/library-link.js): what the Android intent filters and the iPhone's apple-app-site-association
-// claim, matched the way the phones match them, against the paths the app can actually handle.
+// Link routing for the phone apps (lib/routine-link.js, lib/nfc-tags.js, lib/library-link.js):
+// Android's current manifest only registers custom schemes. The AASA assertions below check path
+// rules in the published file; iOS also needs an Associated Domains entitlement to activate them.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { libraryLinkFromUrl } from './library-link.js'
@@ -49,7 +49,7 @@ function simpleGlob(pattern, s) {
 const httpsFilters = [...manifest.matchAll(/<intent-filter android:autoVerify="true">([\s\S]*?)<\/intent-filter>/g)].map(m => m[1])
 const androidClaims = path => httpsFilters.some(f => [...f.matchAll(/<data ([^>]*)\/>/g)].some(([, attrs]) => {
   const a = Object.fromEntries([...attrs.matchAll(/android:(\w+)="([^"]*)"/g)].map(x => [x[1], x[2]]))
-  if (a.scheme !== 'https' || a.host !== 'opengym.ch') return false
+  if (a.scheme !== 'https' || a.host !== 'gymon.toolsnetwork.online') return false
   if (a.path) return a.path === path
   if (a.pathPrefix) return path.startsWith(a.pathPrefix)
   if (a.pathPattern) return simpleGlob(a.pathPattern.replace(/\\\\/g, '\\'), path)
@@ -79,17 +79,18 @@ describe('app links', () => {
     expect(simpleGlob('/a.*', '/abc')).toBe(true)
   })
 
-  it('Android uses gymon:// custom scheme and no longer claims opengym.ch HTTPS links', () => {
+  it('Android uses the gymon:// custom scheme and does not auto-claim public HTTPS links', () => {
     expect(httpsFilters).toHaveLength(0)
     expect(manifest).toContain('<data android:scheme="gymon" />')
-    expect(manifest).not.toContain('opengym.ch')
+    expect(manifest).not.toContain('gymon.toolsnetwork.online')
   })
 
   it('libraryLinkFromUrl opens configured library routine pages and excludes non-routine pages', () => {
     for (const p of ROUTINE_PAGES) {
       expect(iosClaims(p), 'ios ' + p).toBe(true)
       expect(libraryLinkFromUrl('https://lib.example' + p, LIB_INDEX)?.kind, p).toBe('routine')
-      expect(libraryLinkFromUrl('https://opengym.ch' + p)).toBeNull()
+      expect(libraryLinkFromUrl('https://gymon.toolsnetwork.online' + p)).toBeNull() // Coach index is unset by default
+      expect(libraryLinkFromUrl('https://opengym.ch' + p)).toBeNull() // old host is not the configured library
     }
     for (const p of NOT_CLAIMED) {
       expect(androidClaims(p), 'android ' + p).toBe(false)

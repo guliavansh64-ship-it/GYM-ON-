@@ -52,6 +52,11 @@ async function start(t, env = {}) {
     });
     return { status: r.status, body: await r.json().catch(() => null), headers: r.headers };
   };
+  h.deleteAsAdmin = async id => {
+    const prepared = await h.call('u_admin', 'POST', '/api/admin/user/delete/prepare', { id });
+    if (prepared.status !== 200) return prepared;
+    return h.call('u_admin', 'POST', '/api/admin/user/delete', { id, confirmationToken: prepared.body.confirmationToken });
+  };
   return h;
 }
 
@@ -154,7 +159,7 @@ test('the whole road: gym, trainer, code, consent, confirm, change, disconnect, 
   // She leaves the gym, then deletes her account: nothing of her is left in org.json or share/.
   assert.equal((await call('u_lea', 'POST', '/api/sharing/leave', { gymId: gym.id })).status, 200);
   assert.equal((await call('u_lea', 'POST', '/api/sharing/leave', { gymId: gym.id })).status, 404);
-  const del = await call('u_admin', 'POST', '/api/admin/user/delete', { id: 'u_lea' });
+  const del = await h.deleteAsAdmin('u_lea');
   assert.equal(del.status, 200, JSON.stringify(del.body));
   const orgFile = fs.readFileSync(path.join(h.dataDir, 'org.json'), 'utf8');
   assert.equal(orgFile.includes('u_lea'), false);
@@ -162,7 +167,7 @@ test('the whole road: gym, trainer, code, consent, confirm, change, disconnect, 
 });
 
 test('a trainer deleting their account leaves the members their log, without the name', async t => {
-  const { call, dataDir } = await start(t);
+  const { call, dataDir, deleteAsAdmin } = await start(t);
   await call('u_admin', 'POST', '/api/admin/user/trainer', { id: 'u_marco', free: true });
   const { code } = (await call('u_marco', 'POST', '/api/trainer/codes', {})).body;
   const p = (await call('u_tim', 'POST', '/api/sharing/code', { code })).body;
@@ -170,7 +175,7 @@ test('a trainer deleting their account leaves the members their log, without the
   const c = (await call('u_tim', 'POST', '/api/sharing/connect', { code, scopes: p.defaults, consent: { v: p.consent.v, hash: p.consent.hash } })).body;
   await call('u_marco', 'POST', '/api/trainer/requests/answer', { id: c.id, accept: true });
   // The admin removes Marco's account (he is not an admin).
-  assert.equal((await call('u_admin', 'POST', '/api/admin/user/delete', { id: 'u_marco' })).status, 200);
+  assert.equal((await deleteAsAdmin('u_marco')).status, 200);
   const log = JSON.parse(fs.readFileSync(path.join(dataDir, 'share', 'u_tim.json'), 'utf8')).log;
   assert.equal(JSON.stringify(log).includes('Marco'), false);
   assert.ok(log.some(e => e.ev === 'grant.accept'));

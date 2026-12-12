@@ -4,7 +4,7 @@ GymOn ships to phones three ways, and to watches two more, all from the same cod
 
 | | Where | Who installs updates | Built where |
 |---|---|---|---|
-| Android APK | GitHub release, opengym.ch | the app itself (Settings → About) | release machine |
+| Android APK | GitHub release, gymon.toolsnetwork.online | the app itself (Settings → About) | release machine |
 | Android, Google Play | Play Store | Google Play | release machine |
 | iPhone (+ Apple Watch) | App Store, TestFlight beta | the App Store | Mac runner (compile) + release machine (finish, sign, upload) |
 | Wear OS watch | Play Store (Wear OS closed test), `GymOn-WearOS-watch-only-X.Y.Z.apk` on the GitHub release | Google Play, or by hand for the APK | release machine (`scripts/android/build-wear.sh`) |

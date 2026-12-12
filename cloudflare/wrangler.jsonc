@@ -1,7 +1,7 @@
-// Failover for opengym.ch: a timer that puts this Worker in front of opengym.ch only while the
-// homelab is down (see worker.js). Built by cloudflare/build.sh, deployed by Workers Builds with:
+// Failover for gymon.toolsnetwork.online: a timer that puts this Worker in front of the site only
+// while the homelab is down (see worker.js). Built by cloudflare/build.sh, deployed with:
 //   npx wrangler deploy -c cloudflare/wrangler.jsonc
-// Secret (dashboard → opengym → Settings → Variables and Secrets): CF_API_TOKEN
+// Configure CF_API_TOKEN and the ZONE_ID for the zone containing gymon.toolsnetwork.online first.
 {
   "name": "opengym",
   "main": "worker.js",
@@ -16,10 +16,9 @@
   // uses up the free plan's 100,000 requests a day. The timer adds and removes the route itself.
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
-    "ZONE_ID": "1bc5adc37e669a8168a9cfa7333155e6",
-    "ROUTE_PATTERN": "opengym.ch/*",
+    "ROUTE_PATTERN": "gymon.toolsnetwork.online/*",
     "SCRIPT_NAME": "opengym",
-    "ORIGIN": "https://opengym.ch"
+    "ORIGIN": "https://gymon.toolsnetwork.online"
   },
   "workers_dev": true
 }

@@ -23,13 +23,13 @@ function fixture(t) {
 test('accepts the shipped navigation and relative anchor destinations', t => {
   const f = fixture(t)
   assert.equal(f.run().status, 0)
-  f.edit('website/docs.html', html => html.replaceAll('href="https://opengym.ch/it/docs.html" lang="it"', "href='/it/docs.html' lang=\"it\""))
+  f.edit('website/docs.html', html => html.replaceAll('href="https://gymon.toolsnetwork.online/it/docs.html" lang="it"', "href='/it/docs.html' lang=\"it\""))
   assert.equal(f.run().status, 0)
 })
 
 test('rejects metadata-only English language navigation', t => {
   const f = fixture(t)
-  f.edit('website/docs.html', html => html.replace(/<a\b[^>]*href="https:\/\/opengym.ch\/it\/docs.html"[^>]*>[\s\S]*?<\/a>/g, ''))
+  f.edit('website/docs.html', html => html.replace(/<a\b[^>]*href="https:\/\/gymon.toolsnetwork.online\/it\/docs.html"[^>]*>[\s\S]*?<\/a>/g, ''))
   const result = f.run()
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /no Italian navigation anchor/)

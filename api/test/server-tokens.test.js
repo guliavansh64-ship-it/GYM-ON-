@@ -180,8 +180,13 @@ test('revoke, sign out everywhere, a disabled and a deleted account all end a to
   assert.equal(await ok(c.token), 401);
   assert.equal((await h.call('POST', '/api/admin/user/disable', { headers: admHeaders, body: { id: 'u_t_2', disabled: false } })).status, 200);
   assert.equal(await ok(c.token), 200);
-  // Deleted: gone with the account.
-  assert.equal((await h.call('POST', '/api/admin/user/delete', { headers: admHeaders, body: { id: 'u_t_2' } })).status, 200);
+  // Deleted only after a server-side snapshot and a one-use confirmation token.
+  const preparedDelete = await h.call('POST', '/api/admin/user/delete/prepare', { headers: admHeaders, body: { id: 'u_t_2' } });
+  assert.equal(preparedDelete.status, 200);
+  assert.ok(preparedDelete.body.backupId);
+  assert.equal((await h.call('POST', '/api/admin/user/delete', {
+    headers: admHeaders, body: { id: 'u_t_2', confirmationToken: preparedDelete.body.confirmationToken }
+  })).status, 200);
   assert.equal(await ok(c.token), 401);
   assert.ok(!fs.readFileSync(path.join(h.dataDir, 'db.json'), 'utf8').includes('u_t_2"'), 'no token row of the deleted account is left');
 });

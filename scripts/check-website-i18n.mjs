@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const origin = 'https://opengym.ch'
+const origin = 'https://gymon.toolsnetwork.online'
 const routes = [
   { file: 'website/index.html', url: '/', lang: 'en', translated: true },
   { file: 'website/docs.html', url: '/docs.html', lang: 'en', translated: true },

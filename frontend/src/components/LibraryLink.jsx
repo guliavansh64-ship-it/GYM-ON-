@@ -1,5 +1,5 @@
 // A routines-library link that came into the app (lib/library-link.js): a tap on
-// https://opengym.ch/routines/<slug>/ in a chat, the phone camera on the page's QR code, or
+// https://gymon.toolsnetwork.online/routines/<slug>/ in a chat, the phone camera on the page's QR code, or
 // Plan > Scan a QR code. The routine's plan file is fetched and shown in the same import sheet
 // as Plan > Import a plan file, with the author's name on it. Anything that is not a routine, or
 // a routine that cannot be fetched, goes to the website.
@@ -12,7 +12,7 @@ import { confirmSheet, planImportSheet } from '../sheets.jsx'
 
 const ui = () => useUI.getState()
 
-/** The website for a library address: index.html, which no app filter claims, so it stays there. */
+/** The browser copy of a library page: index.html keeps it outside any routine-only app-link filter. */
 export function openInBrowser(url) {
   try { window.open(url, '_blank', 'noopener,noreferrer') } catch { /* nothing to open with */ }
 }

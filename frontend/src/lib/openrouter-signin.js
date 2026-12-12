@@ -4,10 +4,10 @@
 //   Web (the admin card): the page goes to openrouter.ai and comes back to this same address with
 //   ?code=…; the verifier waits in sessionStorage meanwhile, and the key is filed on the server as
 //   the instance's OpenRouter key.
-//   Phone (bring your own key): the system browser session goes to openrouter.ai and comes back
-//   through https://opengym.ch/openrouter/ to opengym://openrouter, which the session catches; the
-//   key goes into secure storage like a pasted one. Headless mode (a code to paste) is the
-//   fallback when the way back does not work.
+//   Phone (bring your own key): the system browser session goes to openrouter.ai. PHONE_CALLBACK
+//   is currently empty, so OpenRouter shows a one-time code to paste back into the app. If a
+//   callback is configured later, the website's /openrouter/ bridge can hand it to the unchanged
+//   gymon://openrouter return scheme; the key goes into secure storage like a pasted one.
 import { makePkce, authUrl, readCallback, pastedCode, exchangeCode, PHONE_CALLBACK, APP_RETURN } from '../../../api/coach/core/openrouter-oauth.js'
 
 const PENDING = 'og_openrouter_pending'
@@ -47,7 +47,7 @@ export async function finishWebSignIn({ save, loc = window.location, history = w
 }
 
 /**
- * Phone: one sign-in attempt, one PKCE pair. `url` goes through the opengym.ch bridge and back
+ * Phone: one sign-in attempt, one PKCE pair. `url` goes through the gymon.toolsnetwork.online bridge and back
  * into the app; `headlessUrl` has OpenRouter show the code instead. Either way the same verifier
  * redeems it, so a code copied off the bridge page or OpenRouter's own screen works when pasted.
  */

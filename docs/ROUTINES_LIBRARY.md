@@ -1,9 +1,10 @@
 # Routines library index
 
 The AI Coach can suggest and import routines from a library (`api/coach/core/routine-library.js`).
-The built-in starter plans are always in it. More come from an **index**: one JSON file at an
-https address, by default `https://opengym.ch/routines/index.json`, set per instance on the admin
-card (AI Coach → Advanced → Routines library, `off` for none).
+The built-in starter plans are always in it. More can come from an **index**: one JSON file at an
+HTTPS address, set per instance on the admin card (AI Coach → Advanced → Routines library). This
+setting is empty by default, so the Coach uses built-in plans only until an admin opts in; `off`
+also keeps it to the built-in plans.
 
 The app fetches the index, never the server, caches it for a day, and carries on without it when it
 is missing or broken. When someone asks the Coach a question, the few entries that match go along
@@ -31,7 +32,7 @@ the weekly schedule only if they tick it.
       "equipment": [],
       "language": "en",
       "description": "Three short sessions for a doorway bar and the floor.",
-      "url": "https://opengym.ch/r#…",
+      "url": "https://gymon.toolsnetwork.online/r#…",
       "sessions": [
         { "name": "Bar A", "exercises": [ { "id": "0662", "sets": 3, "reps": 10 }, { "id": "0463", "sets": 3, "sec": 40 } ] },
         { "name": "Bar B", "exercises": [ { "id": "2921", "sets": 3, "reps": 8, "rest": 90 } ] }
@@ -66,18 +67,21 @@ the routine that was described. At most 500 entries are read.
 Serve it with `Content-Type: application/json` and, for the web app, `Access-Control-Allow-Origin: *`
 (the phone apps read it natively).
 
-## The opengym.ch library
+## The public GymOn library
 
-`https://opengym.ch/routines/index.json` is built from the files in [`routines/`](../routines/README.md)
-by `node scripts/routines/build.mjs`, together with the browsable pages at opengym.ch/routines (search,
-filters, a page per routine with "Copy to GymOn") and a submit page. Copying uses the app's own
-formats: each day is a routine link (`https://opengym.ch/r#…`, `opengym://r#…`), the whole routine a
+`https://gymon.toolsnetwork.online/routines/index.json` is the public index, built from the files in
+[`routines/`](../routines/README.md) by `node scripts/routines/build.mjs`, together with the
+browsable pages at gymon.toolsnetwork.online/routines (search, filters, a page per routine with
+"Copy to GymOn") and a submit page. To let the Coach use these community plans, an admin must set
+that index URL in AI Coach → Advanced → Routines library; it is not the default. Copying uses the
+app's own formats: each day is a routine link (`https://gymon.toolsnetwork.online/r#…`, `opengym://r#…`), the whole routine a
 plan file for Plan > Import plan (`/routines/plans/<slug>.opengym-plan.json`, with the author in
-`from`). The page itself is a link into the app too, like a Spotify link: with GymOn installed,
-`https://opengym.ch/routines/<slug>/` (or its QR code, scanned with the phone camera or with Plan >
-Scan a QR code) opens the app, which fetches that plan file and shows the import sheet
-(`frontend/src/lib/library-link.js`; the iPhone's `website/.well-known/apple-app-site-association`
-and the Android intent filter claim one path segment and leave the list, the submit form and the
-files alone). Without the app it is just the page. The built-in starter plans are on the site but left out of the
+`from`). The app can recognize a page under `https://gymon.toolsnetwork.online/routines/<slug>/`
+when the same index URL is configured, and then fetch its plan file (`frontend/src/lib/library-link.js`).
+The current phone builds do not claim HTTPS library links automatically: a system camera or browser
+opens the website. In-app Plan → Scan a QR code can route a configured library page to its import
+sheet. The hosted AASA and asset-links files do not enable universal/app links by themselves;
+the app also needs matching platform configuration, which the current phone builds do not have.
+Without GymOn it is just the page. The built-in starter plans are on the site but left out of the
 index, since every app has them already. Submissions are reviewed in Telegram and land on the
 `routines-inbox` branch (`scripts/routines/service/README.md`).

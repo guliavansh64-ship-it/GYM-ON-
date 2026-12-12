@@ -1,16 +1,17 @@
-// A whole routine from the routines library (docs/ROUTINES_LIBRARY.md), "like Spotify": the page
-// https://opengym.ch/routines/<slug>/ opens the app when it is installed (the AASA components and
-// the Android intent filter claim it) and the website when it is not. The app fetches the page's
-// plan file, `<library>/plans/<slug>.opengym-plan.json` (scripts/routines/build.mjs), reads it
-// with the same parsePlan as Plan > Import a plan file, and shows the usual import sheet.
+// A whole routine from a configured routines library (docs/ROUTINES_LIBRARY.md). The public page
+// https://gymon.toolsnetwork.online/routines/<slug>/ is recognized only when its index URL is
+// configured for this instance; the Coach index is empty by default. The current Android/iOS app
+// builds do not claim HTTPS links automatically, so system browsers open the page. Plan > Scan or
+// a link delivered to the app can still be parsed when the library is configured. The app fetches
+// `<library>/plans/<slug>.opengym-plan.json` (scripts/routines/build.mjs), reads it with the same
+// parsePlan as Plan > Import a plan file, and shows the usual import sheet.
 //
-// The library is opengym.ch's, or the one this instance points the Coach at (coach.routinesUrl,
-// lib/routine-library.js indexUrl): a link into either one is read, anything else is not ours.
+// The instance's configured library (`coach.routinesUrl`, lib/routine-library.js indexUrl) is the
+// only library base accepted here; anything else is not ours.
 //
 // Pages of the library that are not a routine (the list, the submit form, the files under it)
-// are never claimed by the iPhone, and on Android they can still arrive (an intent filter has no
-// "except"): those go back to the browser as .../index.html, which no filter claims, so the
-// phone cannot bounce the link straight back into the app.
+// are returned as browser pages ending in index.html. The current Android/iOS builds do not claim
+// HTTPS links; the explicit index.html path also keeps these pages out of future routine-only filters.
 import { DEFAULT_INDEX_URL } from '../../../api/coach/core/routine-library.js'
 import { parsePlan } from './plan-share.js'
 import { cleanFrom } from './routine-link.js'
@@ -40,7 +41,7 @@ const sameHost = (a, b) => a.replace(/^www\./, '') === b.replace(/^www\./, '')
  * What a link into a routines library is, or null for anything else. Never throws.
  *   { kind: 'routine', slug, pageUrl, planUrl, browserUrl }  a routine's page
  *   { kind: 'page', browserUrl }                              the list, the submit form, a file
- * `indexAddress` is the instance's index (indexUrl()); opengym.ch's library is always read.
+ * `indexAddress` is the instance's index (indexUrl()); public and custom library links are read only when configured.
  */
 export function libraryLinkFromUrl(raw, indexAddress = null) {
   if (typeof raw !== 'string' || raw.length > 1024) return null

@@ -1,4 +1,4 @@
-# opengym.ch
+# gymon.toolsnetwork.online
 
 Source of the project website — plain hand-written HTML/CSS/JS, no build step,
 served by nginx.

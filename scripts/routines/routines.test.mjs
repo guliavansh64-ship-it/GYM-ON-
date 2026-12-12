@@ -128,7 +128,7 @@ test('kit, volume and focus are read off the exercises', () => {
 
 test('the index entry is one the app reads', () => {
   const r = check(good()).routine
-  const idx = { format: 'opengym-routines', version: 1, routines: [indexEntry(r, cat, 'https://opengym.ch/routines/pullup-test/')] }
+  const idx = { format: 'opengym-routines', version: 1, routines: [indexEntry(r, cat, 'https://gymon.toolsnetwork.online/routines/pullup-test/')] }
   const { entries } = normalizeIndex(idx)
   assert.equal(entries.length, 1)
   assert.deepEqual(entries[0].equipment, ['pull-up bar'])
@@ -149,7 +149,7 @@ test('the plan file is the app\'s format, with the week', () => {
 test('a day link round-trips through the app\'s link format', async () => {
   const r = check(good()).routine
   const url = dayLink(r, 0, cat)
-  assert.ok(url.startsWith('https://opengym.ch/r#1.d.'))
+  assert.ok(url.startsWith('https://gymon.toolsnetwork.online/r#1.d.'))
   const payload = payloadFromLink(url)
   const bundle = decodePayload(payload)
   assert.deepEqual(bundle, linkBundle(r, 0, cat))
@@ -171,6 +171,8 @@ test('reading a plan file or link people submit', () => {
   assert.throws(() => sessionsFromPlan({ ...plan, customEx: [{ id: 'c1', n: 'My thing' }], routines: [{ id: 'r0', name: 'X', ex: [{ id: 'c1', sets: 3, reps: 5 }] }] }, cat), /custom exercise/)
   assert.throws(() => sessionsFromPlan({ hello: 1 }, cat), /not a GymOn plan/)
   assert.equal(payloadFromLink('https://evil.example/r#1.d.abc'), null)
+  assert.equal(payloadFromLink('https://gymon.toolsnetwork.online/r#1.j.e30'), '1.j.e30', 'the current public site links are readable')
+  assert.equal(payloadFromLink('https://opengym.ch/r#1.j.e30'), '1.j.e30', 'legacy public links remain readable')
   assert.equal(payloadFromLink('gymon://r#1.j.e30'), '1.j.e30')
   assert.equal(payloadFromLink('opengym://r#1.j.e30'), '1.j.e30', 'the old scheme remains readable')
   assert.throws(() => decodePayload('1.d.' + Buffer.from(zlib.deflateRawSync(Buffer.alloc(400000, 32))).toString('base64url')), /cut off|garbled/)
@@ -189,7 +191,7 @@ test('the build writes pages, the app index, plan files and only the stills it s
   const index = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8'))
   assert.equal(normalizeIndex(index).entries.length, index.routines.length)
   assert.ok(!index.routines.some(x => x.id.startsWith('starter/')), 'built-in plans stay out of the index')
-  assert.ok(index.routines.every(x => x.url.startsWith('https://opengym.ch/routines/')))
+  assert.ok(index.routines.every(x => x.url.startsWith('https://gymon.toolsnetwork.online/routines/')))
   for (const x of r.routines) {
     assert.ok(fs.existsSync(path.join(out, x.slug, 'index.html')))
     assert.ok(fs.existsSync(path.join(out, 'plans', x.slug + '.opengym-plan.json')))
@@ -206,8 +208,8 @@ test('the build writes pages, the app index, plan files and only the stills it s
   assert.match(page, /<h2 id="copy-h">Copy to GymOn<\/h2>/)
   assert.doesNotMatch(page, /by openGym/i)
   assert.match(page, /"@type":"ExercisePlan"/)
-  assert.match(page, /<link rel="canonical" href="https:\/\/opengym.ch\/routines\/pullup-bar-basics\/">/)
-  assert.match(page, /href="https:\/\/opengym.ch\/r#1\.d\./)
+  assert.match(page, /<link rel="canonical" href="https:\/\/gymon.toolsnetwork.online\/routines\/pullup-bar-basics\/">/)
+  assert.match(page, /href="https:\/\/gymon.toolsnetwork.online\/r#1\.d\./)
   assert.match(page, /gymvisual\.com/)
   assert.doesNotMatch(page, /noindex/)
   assert.match(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /routines\/ten-sets-of-ten\//)
@@ -477,7 +479,7 @@ function startApp(over = {}) {
   const sent = []
   const committed = []
   let t = Date.parse('2026-11-08T12:00:00Z')
-  const app = createApp({ base: '/routines/', api: '/routines/api/', siteDir: '', dataDir, label: 'STAGING', origin: 'https://opengym.ch', tgChat: '42', ghBranch: 'routines-inbox', ...over.cfg }, {
+  const app = createApp({ base: '/routines/', api: '/routines/api/', siteDir: '', dataDir, label: 'STAGING', origin: 'https://gymon.toolsnetwork.online', tgChat: '42', ghBranch: 'routines-inbox', ...over.cfg }, {
     cat, routinesFile, saveDelay: 0, now: () => t,
     telegram: async (method, payload, file) => { sent.push({ method, payload, file }); return {} },
     github: over.github === null ? null : async (slug, json, cover) => { committed.push({ slug, json, cover }); return { slug, url: 'https://github.com/x/commit/1' } },
@@ -622,7 +624,7 @@ test('moderation message and helpers', () => {
   const text = moderationText({ sid: 'abcdefabcdef', slug: 'pullup-test', routine: { ...routine, title: '<b>x</b>' } }, { label: 'STAGING', cat })
   assert.match(text, /^<b>\[STAGING\]<\/b>/)
   assert.match(text, /&lt;b&gt;x&lt;\/b&gt;/)
-  assert.match(text, /New GymOn routine from opengym\.ch\/routines/)
+  assert.match(text, /New GymOn routine from gymon\.toolsnetwork\.online\/routines/)
   assert.match(text, /pull-up 3×6, rest 2:00/)
   assert.match(text, /\(Mon Fri\)/)
   assert.ok(text.length < 4096)
@@ -648,7 +650,7 @@ test('service: static files, no listings, media only for our pages, CORS on the 
     assert.equal(idx.headers.get('access-control-allow-origin'), '*')
     assert.equal((await fetch(root + 'media/')).status, 404)
     assert.equal((await fetch(root + 'media/0652.webp', { headers: { referer: 'https://elsewhere.example/' } })).status, 403)
-    const ok = await fetch(root + 'media/0652.webp', { headers: { referer: 'https://opengym.ch/routines/x/' } })
+    const ok = await fetch(root + 'media/0652.webp', { headers: { referer: 'https://gymon.toolsnetwork.online/routines/x/' } })
     assert.equal(ok.status, 200)
     assert.match(ok.headers.get('x-robots-tag'), /noimageindex/)
     await ok.arrayBuffer()

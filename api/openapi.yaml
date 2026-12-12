@@ -1,6 +1,6 @@
 # GymOn HTTP API: hand-written OpenAPI 3.1 spec.
-# Source of truth: api/server.js (a single framework-free Node file). Every route the
-# server registers is documented here; if you add a route there, add it here too.
+# Source of truth: api/server.js and the route modules it composes. Every route the
+# server registers is documented here; if you add a route to a handler map, add it here too.
 openapi: 3.1.0
 
 info:
@@ -169,7 +169,10 @@ tags:
   - name: activity
     description: Live-workout presence heartbeat
   - name: admin
-    description: Admin dashboard. Requires an admin session (`ADMIN_UIDS` or `admin:true`)
+    description: >-
+      The standalone Admin Portal. Its protected routes require the separate `gymon_admin`
+      session cookie created by `/api/admin/auth/*`; an ordinary user-app session or a legacy
+      `admin:true` profile cannot access the Admin Portal.
   - name: media
     description: >-
       The photo, GIF or video of a user's own custom exercise, and the photos and videos
@@ -211,6 +214,15 @@ tags:
       Settings → Integrations: outbound webhooks now, more providers later. Off unless the
       server runs with `INTEGRATIONS` (e.g. `INTEGRATIONS=webhook`); then a profile can add
       its own connections. Secrets are sealed at rest and shown once. See docs/INTEGRATIONS.md.
+  - name: contacts
+    description: >-
+      Verified email and mobile contacts plus transactional-notification preferences. Phone
+      replacement leaves the existing verified number active until the new number's OTP succeeds.
+      Email verification remains unavailable until IndiaMail's official API contract is verified.
+  - name: subscriptions
+    description: >-
+      GymOn product trials and plans. Checkout stays unavailable until GymOn selects and verifies
+      a payment gateway; SendDesk wallet recharge is not a GymOn subscription payment.
 
 security:
   - cookieAuth: []
@@ -3774,6 +3786,41 @@ paths:
               schema: { type: object }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /api/admin/analytics:
+    get:
+      tags: [admin]
+      security: [{ adminPortalCookieAuth: [] }]
+      operationId: adminAnalytics
+      summary: 'Admin: aggregate usage and operational analytics'
+      description: >-
+        Aggregate-only reporting built from current server data: profile counts and creation dates,
+        last-known syncs, dated workout-history records, verified-contact counts, subscription
+        status counts, retained notification outcomes and storage writability. No names, contact
+        values, workout titles, exercise IDs or other user-level drill-down values are returned.
+        A workout record is counted only when it has a valid date; abandoned live sessions are
+        not counted as completed workouts. Ninety-day data is grouped by week. Revenue is null and
+        payment-failure analytics are unavailable until a GymOn gateway and server-side verification
+        flow exist. Calls are rate-limited per standalone admin account.
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, enum: [7, 30, 90], default: 30 }
+          description: Reporting window ending today (UTC); 90-day series use weekly buckets.
+      responses:
+        '200':
+          description: Aggregate report with explicit capability and data-availability flags.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAnalytics' }
+        '400':
+          description: Unsupported reporting range.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
   /api/admin/users:
     get:
       tags: [admin]
@@ -3884,6 +3931,49 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: "no such user" }
 
+  /api/admin/user/delete/prepare:
+    post:
+      tags: [admin]
+      operationId: adminUserDeletePrepare
+      summary: 'Admin: create a private snapshot before deleting a user'
+      description: |
+        Copies the full `DATA_DIR` into the private `admin-deletion-backups/` area, excluding
+        earlier deletion snapshots. Only after the copy and its target-record check succeed does
+        the server issue a one-use confirmation token bound to this admin and target. The token
+        expires after five minutes. Snapshots remain until an operator archives or removes them;
+        they are on the same storage, not an off-site backup. The snapshot limit is ten by default
+        and can be configured with `ADMIN_DELETE_BACKUPS_MAX` (1–100). Audited and rate-limited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string, description: The user id to delete. }
+      responses:
+        '200':
+          description: A private snapshot exists and a bound confirmation token was issued.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, backupId, backupCreatedAt, confirmationToken, expiresAt]
+                properties:
+                  ok: { type: boolean, const: true }
+                  backupId: { type: string }
+                  backupCreatedAt: { type: string, format: date-time }
+                  confirmationToken: { type: string, minLength: 40, maxLength: 128 }
+                  expiresAt: { type: integer, format: int64, description: Unix time in milliseconds. }
+        '400': { description: Target is the caller, last admin, or protected owner. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: No user with that id. }
+        '409': { description: A snapshot is already in progress or the retained-snapshot limit is full. }
+        '429': { description: The per-admin snapshot preparation budget was exceeded. }
+        '503': { description: The required private snapshot could not be created; no account was deleted. }
+
   /api/admin/user/delete:
     post:
       tags: [admin]
@@ -3893,19 +3983,24 @@ paths:
         Removes the account for good: the user record, their passkeys, their push
         subscriptions, their live presence, their training history file, their uploaded
         photos and videos (`DATA_DIR/uploads/<uid>/`) and any Coach credential stored for
-        them. Not reversible; `/api/admin/user/disable` is the
-        reversible one. An admin cannot delete their own account, the last admin and
-        the owner cannot be deleted, and only the owner deletes another admin. Audited
-        by name, since the id stops meaning anything.
+        them. Not reversible in the Admin Portal; `/api/admin/user/disable` is the
+        reversible one. The server first requires a fresh confirmation token from
+        `/api/admin/user/delete/prepare`, which creates a private full `DATA_DIR` snapshot.
+        The token is bound to the admin and target, expires after five minutes, and can be
+        used once. A missing snapshot, a missing or invalid token, or an ineligible target
+        leaves the account untouched. The local snapshot is not an off-site backup. An admin
+        cannot delete their own account or the protected owner, the last admin cannot be
+        deleted, and only the owner deletes another admin. Audited by name and snapshot id.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [id]
+              required: [id, confirmationToken]
               properties:
                 id: { type: string, description: The user id. }
+                confirmationToken: { type: string, description: One-use token from the prepare endpoint. }
       responses:
         '200':
           description: The account and everything of theirs is gone.
@@ -3916,6 +4011,7 @@ paths:
                 properties:
                   ok: { type: boolean, const: true }
                   id: { type: string }
+                  backupId: { type: string }
         '400':
           description: Your own account, the last admin, or the owner.
           content:
@@ -3930,6 +4026,12 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: "no such user" }
+        '428':
+          description: A fresh server-issued confirmation token and its snapshot are required.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: "A fresh pre-delete backup and confirmation token are required.", code: "deletion-confirmation-required" }
 
   /api/admin/user/role:
     post:
@@ -6191,6 +6293,877 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /api/account/contacts:
+    get:
+      tags: [contacts]
+      operationId: getAccountContacts
+      summary: Current contact verification and notification preferences
+      description: >-
+        Sign-in aliases are not treated as verified contact details. An in-progress replacement
+        phone is returned as `pendingNumber`; the existing verified number remains active until
+        the OTP for the replacement succeeds.
+      responses:
+        '200':
+          description: Contact and delivery availability for the signed-in profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactView' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/account/contacts/email/start:
+    post:
+      tags: [contacts]
+      operationId: startEmailVerification
+      summary: Start email verification
+      description: >-
+        Unavailable until GymOn can verify IndiaMail's official API contract. No SMTP fallback or
+        undocumented endpoint is used.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '503':
+          description: IndiaMail contract is not verified (`documentation-unavailable`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/account/contacts/phone/start:
+    post:
+      tags: [contacts]
+      operationId: startPhoneVerification
+      summary: Send a phone verification code
+      description: >-
+        Requires the configured SMS Gateway, the admin-enabled `contact.phone_verification` SMS
+        event and a valid enabled SMS template containing `{{transaction_id}}`. A replacement
+        number is reserved while the code is live, but does not replace the existing verified
+        number until `/api/account/contacts/phone/verify` succeeds.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, description: E.164 international mobile number. }
+      responses:
+        '200':
+          description: SMS accepted or queued by the configured gateway; delivery may still be pending.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent: { type: boolean, const: true }
+                  expiresAt: { type: integer, description: OTP expiry in epoch milliseconds. }
+                  status: { type: string, enum: [accepted, delivered] }
+                  requestId: { type: [string, 'null'] }
+        '400':
+          description: Invalid E.164 phone number.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: The phone number is already verified or reserved by another profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Send or resend limit reached.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Verification event or SMS provider is disabled, or the SMS template is missing its code variable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/account/contacts/email/verify:
+    post:
+      tags: [contacts]
+      operationId: verifyEmailContact
+      summary: Verify an email address
+      description: >-
+        Email-code delivery is disabled until IndiaMail's official API is verified. A code can
+        only be checked if a valid challenge already exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^\\d{6}$' }
+      responses:
+        '200':
+          description: The email contact was verified.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactView' }
+        '400':
+          description: Invalid or expired code.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/account/contacts/phone/verify:
+    post:
+      tags: [contacts]
+      operationId: verifyPhoneContact
+      summary: Verify a phone number or replacement
+      description: >-
+        The new number becomes the profile's verified number only after this succeeds. The OTP is
+        single-use, expires after ten minutes and allows at most five attempts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^\\d{6}$' }
+      responses:
+        '200':
+          description: The new phone contact is verified; response also contains the updated contact view.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ContactView'
+                  - type: object
+                    properties:
+                      verified: { type: boolean, const: true }
+                      verifiedAt: { type: integer, description: Epoch milliseconds. }
+        '400':
+          description: Invalid, expired or exhausted code.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/account/notification-preferences:
+    put:
+      tags: [contacts]
+      operationId: updateNotificationPreferences
+      summary: Update transactional and marketing preferences
+      description: >-
+        Transactional delivery still depends on the admin's event rules, provider status and
+        verified contact. Marketing consent is separate; there are no promotional campaigns in
+        this notification system.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                transactional:
+                  type: object
+                  properties:
+                    sms: { type: boolean }
+                    whatsapp: { type: boolean }
+                    email: { type: boolean }
+                marketing: { type: boolean }
+      responses:
+        '200':
+          description: Updated contact and preference view.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactView' }
+        '400':
+          description: Invalid preference value.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/subscription:
+    get:
+      tags: [subscriptions]
+      operationId: getSubscriptionSummary
+      summary: Current plan, trial eligibility and history
+      description: >-
+        GymOn subscription records do not gate login or workout tracking. `checkoutEnabled` stays
+        false until GymOn configures a verified payment gateway.
+      responses:
+        '200':
+          description: Subscription state for the signed-in profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscriptionSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/subscription/trial:
+    post:
+      tags: [subscriptions]
+      operationId: activateFreeTrial
+      summary: Activate an eligible free trial
+      description: >-
+        Requires verified email and phone, an enabled trial, no active subscription and no earlier
+        trial on the account. Trial duration is configured by the administrator (1–90 days).
+      responses:
+        '200':
+          description: Trial subscription and updated subscription summary.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subscription: { $ref: '#/components/schemas/SubscriptionRecord' }
+                  config: { $ref: '#/components/schemas/SubscriptionConfig' }
+                  plans: { type: array, items: { $ref: '#/components/schemas/Plan' } }
+                  current: { oneOf: [{ $ref: '#/components/schemas/SubscriptionRecord' }, { type: 'null' }] }
+                  history: { type: array, items: { $ref: '#/components/schemas/SubscriptionRecord' } }
+                  contactVerified: { type: object }
+                  trialEligible: { type: boolean }
+                  checkoutEnabled: { type: boolean, const: false }
+        '403':
+          description: Both verified contacts are required before trial activation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Trial disabled, already used or an active subscription exists.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/subscription/checkout:
+    post:
+      tags: [subscriptions]
+      operationId: startSubscriptionCheckout
+      summary: Start paid subscription checkout
+      description: >-
+        Currently disabled. The response is always `payment-gateway-unconfigured`; SendDesk wallet
+        recharge is separate and cannot create a GymOn plan or payment record.
+      responses:
+        '503':
+          description: No GymOn payment gateway has been selected or configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'Online checkout is disabled because no GymOn payment gateway has been selected or configured.', code: payment-gateway-unconfigured }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/admin/subscriptions:
+    get:
+      tags: [admin]
+      operationId: getAdminSubscriptions
+      summary: 'Admin: subscription configuration and history'
+      description: >-
+        Returns plans, trial settings, up to 2,000 subscription records and up to 500 historical
+        payment records. The gateway is reported as disabled when no verified GymOn gateway is set.
+      responses:
+        '200':
+          description: Current admin subscription snapshot.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSubscriptionSnapshot' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/subscriptions/config:
+    put:
+      tags: [admin]
+      operationId: updateAdminSubscriptionConfig
+      summary: 'Admin: update trial and plan configuration'
+      description: >-
+        Plan prices and currencies are retained as metadata but cannot trigger checkout or paid
+        activation. A price requires an explicitly selected three-letter currency code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                trialEnabled: { type: boolean }
+                trialDays: { type: integer, minimum: 1, maximum: 90 }
+                plans:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items: { $ref: '#/components/schemas/Plan' }
+      responses:
+        '200':
+          description: Updated config and plan list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSubscriptionConfig' }
+        '400':
+          description: Invalid trial or plan setting, duration, ID, price or currency.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/subscriptions/grant:
+    post:
+      tags: [admin]
+      operationId: grantManualSubscriptionAccess
+      summary: 'Admin: grant manual access'
+      description: >-
+        Creates an audited manual access record, not a payment. It does not emit purchase or
+        renewal notifications. Select a plan or supply a custom duration in days.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string }
+                planId: { type: string }
+                days: { type: integer, minimum: 1, maximum: 3660 }
+                reason: { type: string, maxLength: 240 }
+      responses:
+        '200':
+          description: Manual subscription record.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subscription: { $ref: '#/components/schemas/SubscriptionRecord' }
+        '400':
+          description: No plan or valid custom duration selected.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: User does not exist.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/subscriptions/payments:
+    get:
+      tags: [admin]
+      operationId: getAdminSubscriptionPayments
+      summary: 'Admin: list GymOn payment records'
+      description: >-
+        GymOn payment records are separate from SendDesk wallet transactions. With no selected
+        GymOn gateway, the list remains empty unless a future verified integration records a payment.
+      responses:
+        '200':
+          description: Payment history and disabled gateway status.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments: { type: array, items: { type: object } }
+                  gateway: { type: object, properties: { enabled: { type: boolean, const: false }, reason: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications:
+    get:
+      tags: [admin]
+      operationId: getAdminNotifications
+      summary: 'Admin: notification provider, event and template settings'
+      responses:
+        '200':
+          description: Safe configuration view; provider credentials are masked and never returned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationAdminConfig' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/provider:
+    put:
+      tags: [admin]
+      operationId: saveNotificationProvider
+      summary: 'Admin: save SMS or SendDesk settings'
+      description: >-
+        Provider keys are encrypted at rest and masked in responses. IndiaMail cannot be
+        configured until its API contract is verified. Live WhatsApp sending cannot be enabled
+        until SendDesk approval and WhatsApp Business Platform compliance have been verified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, settings]
+              properties:
+                provider: { type: string, enum: [sms, whatsapp, email] }
+                settings:
+                  type: object
+                  properties:
+                    enabled: { type: boolean }
+                    apiKey: { type: string, writeOnly: true }
+                    simSlot: { type: integer, enum: [0, 1] }
+                    priority: { type: string, enum: [HIGH, NORMAL, LOW] }
+                    sessionId: { type: string }
+                    testPhone: { type: string }
+      responses:
+        '200':
+          description: Provider's masked settings.
+          content:
+            application/json:
+              schema: { type: object, properties: { provider: { type: object } } }
+        '400':
+          description: Invalid provider settings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Missing key, unverified SendDesk approval, or IndiaMail documentation unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/test-connection:
+    post:
+      tags: [admin]
+      operationId: testNotificationConnection
+      summary: 'Admin: test SMS or list SendDesk sessions'
+      description: >-
+        This performs a provider status/balance request, not a message send. IndiaMail is
+        unavailable. Live WhatsApp message testing is separately blocked pending provider approval.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider]
+              properties:
+                provider: { type: string, enum: [sms, whatsapp, email] }
+      responses:
+        '200':
+          description: Provider connection or status result.
+          content:
+            application/json:
+              schema: { type: object }
+        '503':
+          description: Provider contract unavailable or provider request failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/test-message:
+    post:
+      tags: [admin]
+      operationId: sendAdminNotificationTest
+      summary: 'Admin: send a provider test message'
+      description: >-
+        Sends only to the saved admin test recipient. WhatsApp test sends are blocked with
+        `senddesk-approval-unverified` until provider approval and official-platform compliance
+        have been reconciled. IndiaMail sending is unavailable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel: { type: string, enum: [sms, whatsapp, email] }
+                recipient: { type: string, description: Must match the saved admin test recipient. }
+                event: { type: string }
+                content: { type: string, maxLength: 4000 }
+                variables: { type: object }
+      responses:
+        '200':
+          description: Test delivery result.
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, delivery: { type: object }, providerResult: { type: object } } }
+        '400':
+          description: Unknown channel, missing test recipient or invalid content.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Provider disabled, or WhatsApp approval has not been verified.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Provider unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/sms/status:
+    get:
+      tags: [admin]
+      operationId: getSmsDeliveryStatus
+      summary: 'Admin: look up an SMS delivery receipt'
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema: { type: string }
+          description: SMS Gateway request ID.
+      responses:
+        '200':
+          description: Explicit provider status and receipt details.
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: Request ID is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/sessions:
+    get:
+      tags: [admin]
+      operationId: listSendDeskSessions
+      summary: 'Admin: list SendDesk sessions'
+      description: Status inspection is read-only; pairing and outbound messages remain disabled pending approval.
+      responses:
+        '200':
+          description: Available SendDesk sessions.
+          content:
+            application/json:
+              schema: { type: object, properties: { sessions: { type: array, items: { type: object } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/start:
+    post:
+      tags: [admin]
+      operationId: startSendDeskSession
+      summary: 'Admin: start WhatsApp pairing (currently blocked)'
+      description: >-
+        Returns HTTP 409 `senddesk-approval-unverified` until SendDesk official-provider approval
+        and WhatsApp Business Platform compliance are verified. No pairing request is sent now.
+      responses:
+        '409':
+          description: Pairing disabled pending approval reconciliation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'WhatsApp pairing is disabled until SendDesk official-provider approval and compliance are verified.', code: senddesk-approval-unverified }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/qr:
+    get:
+      tags: [admin]
+      operationId: getSendDeskQr
+      summary: 'Admin: get a WhatsApp pairing QR (currently blocked)'
+      description: Pairing QR retrieval is blocked until official-provider approval and compliance are verified.
+      responses:
+        '409':
+          description: Pairing disabled pending approval reconciliation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/status:
+    get:
+      tags: [admin]
+      operationId: getSendDeskSessionStatus
+      summary: 'Admin: inspect WhatsApp session status'
+      description: Read-only status query. It does not start a session or send a message.
+      responses:
+        '200':
+          description: Session status.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/stop:
+    post:
+      tags: [admin]
+      operationId: stopSendDeskSession
+      summary: 'Admin: stop WhatsApp session'
+      description: Stops an existing SendDesk session; no message is sent.
+      responses:
+        '200':
+          description: Session stop result.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/wallet:
+    get:
+      tags: [admin]
+      operationId: getSendDeskWallet
+      summary: 'Admin: read SendDesk wallet and pricing'
+      description: Wallet information is for SendDesk provider charges only, never GymOn subscriptions.
+      responses:
+        '200':
+          description: SendDesk balance and pricing.
+          content:
+            application/json:
+              schema: { type: object, properties: { balance: { type: object }, pricing: { type: object } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/wallet/order:
+    post:
+      tags: [admin]
+      operationId: createSendDeskWalletOrder
+      summary: 'Admin: create a SendDesk wallet recharge order'
+      description: Creates a provider-wallet order only; it never activates a GymOn subscription.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: number, minimum: 100, maximum: 1000000, description: Amount in INR. }
+                customerMobile: { type: string }
+      responses:
+        '200':
+          description: SendDesk wallet order and verified HTTPS payment URL, if returned.
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: Invalid amount or mobile number.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/wallet/verify-order:
+    post:
+      tags: [admin]
+      operationId: verifySendDeskWalletOrder
+      summary: 'Admin: verify a SendDesk wallet recharge'
+      description: Verifies only a SendDesk wallet transaction; no GymOn plan or payment record is created.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string, maxLength: 120 }
+      responses:
+        '200':
+          description: SendDesk wallet order status.
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: Invalid order ID.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/whatsapp/check-number:
+    post:
+      tags: [admin]
+      operationId: checkSendDeskNumber
+      summary: 'Admin: check whether a WhatsApp number is registered'
+      description: Performs a read-only SendDesk contact lookup; it does not send a message.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, description: International phone number. }
+      responses:
+        '200':
+          description: SendDesk number registration status.
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: Invalid phone number.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/events:
+    put:
+      tags: [admin]
+      operationId: updateNotificationEvents
+      summary: 'Admin: update event channel rules'
+      description: >-
+        Rules are fail-closed for WhatsApp while SendDesk approval is unverified; requested
+        WhatsApp event flags are stored as false and do not queue messages.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events: { type: object, additionalProperties: { type: object } }
+      responses:
+        '200':
+          description: Normalized event-to-channel rules.
+          content:
+            application/json:
+              schema: { type: object, properties: { events: { type: object } } }
+        '400':
+          description: Missing event rules.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/templates:
+    put:
+      tags: [admin]
+      operationId: updateNotificationTemplates
+      summary: 'Admin: update notification templates'
+      description: Templates support validated GymOn variables; SMS contact verification must contain `{{transaction_id}}`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [templates]
+              properties:
+                templates: { type: object, additionalProperties: { type: object } }
+      responses:
+        '200':
+          description: Normalized notification templates.
+          content:
+            application/json:
+              schema: { type: object, properties: { templates: { type: object } } }
+        '400':
+          description: Template content or variable is invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/templates/restore:
+    post:
+      tags: [admin]
+      operationId: restoreNotificationTemplates
+      summary: 'Admin: restore default notification templates'
+      responses:
+        '200':
+          description: Restored template map.
+          content:
+            application/json:
+              schema: { type: object, properties: { templates: { type: object } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/deliveries:
+    get:
+      tags: [admin]
+      operationId: listNotificationDeliveries
+      summary: 'Admin: filter delivery history'
+      parameters:
+        - in: query
+          name: channel
+          schema: { type: string, enum: [sms, whatsapp, email] }
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, accepted, delivered, failed, unknown] }
+        - in: query
+          name: user
+          schema: { type: string }
+          description: User ID or name search.
+        - in: query
+          name: from
+          schema: { type: integer }
+          description: Lower bound epoch milliseconds.
+        - in: query
+          name: to
+          schema: { type: integer }
+          description: Upper bound epoch milliseconds.
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500 }
+      responses:
+        '200':
+          description: Filtered delivery rows and aggregate counts; message bodies and OTPs are never stored.
+          content:
+            application/json:
+              schema: { type: object, properties: { deliveries: { type: array, items: { type: object } }, summary: { type: object } } }
+        '400':
+          description: Invalid channel or status filter.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/notifications/preview:
+    post:
+      tags: [admin]
+      operationId: previewNotificationTemplate
+      summary: 'Admin: render a notification preview without sending'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event, channel]
+              properties:
+                event: { type: string }
+                channel: { type: string, enum: [sms, whatsapp, email] }
+                content: { type: string, maxLength: 4000 }
+                variables: { type: object }
+      responses:
+        '200':
+          description: Rendered preview text; this operation does not send a message.
+          content:
+            application/json:
+              schema: { type: object, properties: { preview: { type: string } } }
+        '400':
+          description: Invalid event, channel, template or variable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6203,6 +7176,14 @@ components:
         Secure); the unprefixed `gymsid` is what a plain-http `localhost` instance
         uses, and is still accepted for pre-upgrade sessions. HttpOnly + SameSite=Lax;
         browser clients never handle the value directly.
+    adminPortalCookieAuth:
+      type: apiKey
+      in: cookie
+      name: gymon_admin
+      description: >-
+        Separate HttpOnly standalone Admin Portal session cookie. HTTPS deployments use the
+        host-locked `__Host-gymon_admin` name; ordinary `gymsid` user sessions do not authorize
+        Admin Portal routes.
     bearerAuth:
       type: http
       scheme: bearer
@@ -6386,6 +7367,193 @@ components:
           example: { error: "that code is wrong, used or expired", code: "link-invalid" }
 
   schemas:
+    ContactView:
+      type: object
+      properties:
+        contacts:
+          type: object
+          properties:
+            email:
+              type: object
+              properties:
+                address: { type: string }
+                verifiedAt: { oneOf: [{ type: integer }, { type: 'null' }] }
+                pending: { type: boolean }
+            phone:
+              type: object
+              properties:
+                number: { type: string, description: Currently verified number, or legacy unverified value. }
+                verifiedAt: { oneOf: [{ type: integer }, { type: 'null' }] }
+                pending: { type: boolean }
+                pendingNumber: { oneOf: [{ type: string }, { type: 'null' }], description: Replacement target; becomes `number` only after OTP verification. }
+        preferences:
+          type: object
+          properties:
+            transactional:
+              type: object
+              properties:
+                sms: { type: boolean }
+                whatsapp: { type: boolean }
+                email: { type: boolean }
+            marketing: { type: boolean }
+        deliveryAvailability:
+          type: object
+          properties:
+            sms: { type: boolean }
+            email: { type: boolean }
+            emailReason: { type: string }
+
+    Plan:
+      type: object
+      required: [id, name, durationDays, durationMonths]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,39}$' }
+        name: { type: string, maxLength: 80 }
+        durationDays: { type: integer, minimum: 0, maximum: 3660 }
+        durationMonths: { type: integer, minimum: 0, maximum: 120 }
+        currency: { oneOf: [{ type: string, pattern: '^[A-Z]{3}$' }, { type: 'null' }], description: Explicit ISO-style 3-letter code, or unset. }
+        priceMinor: { oneOf: [{ type: integer, minimum: 0 }, { type: 'null' }], description: Amount in the currency's minor units, or unset. }
+        enabled: { type: boolean }
+
+    SubscriptionConfig:
+      type: object
+      properties:
+        trialEnabled: { type: boolean }
+        trialDays: { type: integer, minimum: 1, maximum: 90 }
+        paymentGateway: { type: 'null', description: No GymOn gateway is currently selected. }
+
+    SubscriptionRecord:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        kind: { type: string, enum: [trial, manual] }
+        planId: { type: string }
+        planName: { type: string }
+        planPrice: { type: string }
+        currency: { oneOf: [{ type: string }, { type: 'null' }] }
+        status: { type: string, enum: [active, expired, superseded] }
+        startedAt: { type: integer, description: Epoch milliseconds. }
+        expiresAt: { type: integer, description: Epoch milliseconds. }
+        createdAt: { type: integer, description: Epoch milliseconds. }
+        updatedAt: { type: integer, description: Epoch milliseconds. }
+        createdBy: { type: string }
+        source: { type: string }
+        paymentId: { type: 'null' }
+        adminReason: { type: string }
+
+    SubscriptionSummary:
+      type: object
+      properties:
+        config: { $ref: '#/components/schemas/SubscriptionConfig' }
+        plans: { type: array, items: { $ref: '#/components/schemas/Plan' } }
+        current: { oneOf: [{ $ref: '#/components/schemas/SubscriptionRecord' }, { type: 'null' }] }
+        history: { type: array, items: { $ref: '#/components/schemas/SubscriptionRecord' } }
+        contactVerified:
+          type: object
+          properties:
+            email: { type: boolean }
+            phone: { type: boolean }
+        trialEligible: { type: boolean }
+        checkoutEnabled: { type: boolean, const: false }
+
+    AdminAnalytics:
+      type: object
+      properties:
+        generatedAt: { type: number, description: Report generation time in epoch milliseconds. }
+        range:
+          type: object
+          properties:
+            days: { type: integer, enum: [7, 30, 90] }
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+            bucket: { type: string, enum: [day, week] }
+        users:
+          type: object
+          properties:
+            totalProfiles: { type: integer }
+            enabledProfiles: { type: integer }
+            disabledProfiles: { type: integer }
+            createdInRange: { type: integer }
+            syncedInRange: { type: integer, description: Last-known sync timestamp fell inside the range; not an online-user count. }
+            series: { type: array, items: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date }, signups: { type: integer } } } }
+        contacts:
+          type: object
+          properties:
+            emailVerified: { type: integer }
+            phoneVerified: { type: integer }
+            bothContactsVerified: { type: integer }
+        training:
+          type: object
+          description: Aggregate counts from saved workout history; no workout content is returned.
+          properties:
+            loggedWorkouts: { type: integer }
+            trainingProfiles: { type: integer }
+            undatedWorkoutRecords: { type: integer, description: Undated records excluded from range totals. }
+            definition: { type: string }
+            series: { type: array, items: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date }, loggedWorkouts: { type: integer }, trainingProfiles: { type: integer } } } }
+        subscriptions:
+          type: object
+          properties:
+            active: { type: integer }
+            activeTrials: { type: integer }
+            activeManualGrants: { type: integer }
+            expiringWithin7Days: { type: integer }
+            createdInRange: { type: integer }
+            expiredRecords: { type: integer }
+        payments:
+          type: object
+          properties:
+            recordedPayments: { type: integer }
+            verifiedRevenueMinor: { oneOf: [{ type: integer }, { type: 'null' }], description: Null while no verified GymOn payment gateway is configured. }
+            currency: { oneOf: [{ type: string }, { type: 'null' }] }
+            available: { type: boolean, const: false }
+            reason: { type: string }
+        notifications:
+          type: object
+          description: Retained delivery-log counts in the selected range; queued is the current queue.
+          additionalProperties: { type: integer }
+        operations:
+          type: object
+          properties:
+            liveTrainingSessions: { type: integer, description: Current live-workout heartbeats; not general online presence. }
+            storageWritable: { oneOf: [{ type: boolean }, { type: 'null' }] }
+            auditLoggingEnabled: { type: boolean }
+            adminDataViewEnabled: { type: boolean }
+            serverBackupManaged: { type: boolean, const: false }
+
+    AdminSubscriptionConfig:
+      type: object
+      properties:
+        config: { $ref: '#/components/schemas/SubscriptionConfig' }
+        plans: { type: array, items: { $ref: '#/components/schemas/Plan' } }
+
+    AdminSubscriptionSnapshot:
+      allOf:
+        - $ref: '#/components/schemas/AdminSubscriptionConfig'
+        - type: object
+          properties:
+            subscriptions: { type: array, items: { $ref: '#/components/schemas/SubscriptionRecord' } }
+            payments: { type: array, items: { type: object } }
+            paymentGateway:
+              type: object
+              properties:
+                enabled: { type: boolean, const: false }
+                reason: { type: string }
+
+    NotificationAdminConfig:
+      type: object
+      properties:
+        providers: { type: object, additionalProperties: { type: object } }
+        events: { type: object, additionalProperties: { type: object } }
+        templates: { type: object, additionalProperties: { type: object } }
+        deliveries: { type: object }
+        indiaMail:
+          type: object
+          properties:
+            available: { type: boolean, const: false }
+            docsUrl: { type: string, format: uri }
+
     IntegrationEvent:
       type: string
       enum: [workout.started, workout.finished, workout.pr, weighin.logged]

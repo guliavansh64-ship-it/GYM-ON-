@@ -9,10 +9,11 @@ import Admin from './Admin.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-const mocks = vi.hoisted(() => ({ answers: {}, sheets: [], navs: [] }))
+const mocks = vi.hoisted(() => ({ answers: {}, sheets: [], navs: [], confirmations: [], requests: [] }))
 vi.mock('../lib/api.js', () => ({
-  api: path => {
+  api: (path, options = {}) => {
     const key = path.split('?')[0]
+    mocks.requests.push({ path: key, options })
     return key in mocks.answers ? Promise.resolve(mocks.answers[key]) : Promise.reject(new Error('not found'))
   },
   webauthnOK: () => false,
@@ -32,7 +33,7 @@ vi.mock('../store/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.push(a), useLocation: () => ({ state: null }) }))
-vi.mock('../sheets.jsx', () => ({ confirmSheet: vi.fn() }))
+vi.mock('../sheets.jsx', () => ({ confirmSheet: options => mocks.confirmations.push(options) }))
 vi.mock('./AdminCoach.jsx', () => ({ default: () => null }))
 
 const mounted = []
@@ -52,6 +53,8 @@ beforeEach(() => {
   document.body.innerHTML = ''
   mocks.sheets.length = 0
   mocks.navs.length = 0
+  mocks.confirmations.length = 0
+  mocks.requests.length = 0
   mocks.answers = {
     '/api/admin/users': { users: [{ id: 'u1', name: 'Mallory', workouts: 2, lastSync: null, disabled: false }], invite_only: false },
     '/api/admin/invites': { invites: [] },
@@ -84,6 +87,30 @@ describe('Admin user drill-down', () => {
     expect(rows.length).toBe(1)
     expect(rows[0].textContent).toContain('Push day')
     expect(rows[0].textContent).toContain('1 sets')
+  })
+
+  it('prepares a server-side snapshot and sends its one-use token only after both confirmations', async () => {
+    const page = render(<Admin />)
+    await settle()
+    const row = [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory'))
+    act(() => row.click())
+    const sheet = render(mocks.sheets[0](() => {}))
+    await settle()
+
+    const deleteButton = [...sheet.querySelectorAll('button')].find(button => button.textContent === 'Delete account')
+    act(() => deleteButton.click())
+    expect(mocks.confirmations).toHaveLength(1)
+    act(() => mocks.confirmations[0].onConfirm())
+    expect(mocks.confirmations).toHaveLength(2)
+
+    mocks.answers['/api/admin/user/delete/prepare'] = { ok: true, confirmationToken: 'server-token-for-this-admin-and-target' }
+    mocks.answers['/api/admin/user/delete'] = { ok: true }
+    await act(async () => { await mocks.confirmations[1].onConfirm() })
+
+    const deletionCalls = mocks.requests.filter(request => request.path === '/api/admin/user/delete/prepare' || request.path === '/api/admin/user/delete')
+    expect(deletionCalls.map(request => request.path)).toEqual(['/api/admin/user/delete/prepare', '/api/admin/user/delete'])
+    expect(JSON.parse(deletionCalls[0].options.body)).toEqual({ id: 'u1' })
+    expect(JSON.parse(deletionCalls[1].options.body)).toEqual({ id: 'u1', confirmationToken: 'server-token-for-this-admin-and-target' })
   })
 })
 
@@ -205,15 +232,54 @@ describe('Admin page slider & standalone controls', () => {
     expect(page.querySelector('[data-slide="invites"]').classList.contains('active')).toBe(true)
     expect(page.querySelector('[data-slide="invites"]').textContent).toContain('Passkey-only')
 
-    // Jump straight to Activity & Privacy tab.
+    // Jump straight to Activity & Privacy tab. The new Notifications slide sits before Audit.
     act(() => page.querySelector('[data-slide-tab="audit"]').click())
-    expect(track.style.transform).toBe('translateX(-300%)')
+    expect(track.style.transform).toBe('translateX(-400%)')
     expect(page.querySelector('[data-slide="audit"]').classList.contains('active')).toBe(true)
-    expect(page.textContent).toContain('Page 4 of 4')
+    expect(page.textContent).toContain('Page 5 of 6')
 
-    // Step back via Prev button -> Modules section.
+    // Step back via Prev button -> Notifications, then Modules.
+    act(() => page.querySelector('[aria-label="Previous section"]').click())
+    expect(track.style.transform).toBe('translateX(-300%)')
+    expect(page.querySelector('[data-slide="notifications"]').classList.contains('active')).toBe(true)
     act(() => page.querySelector('[aria-label="Previous section"]').click())
     expect(track.style.transform).toBe('translateX(-200%)')
     expect(page.querySelector('[data-slide="modules"]').classList.contains('active')).toBe(true)
+  })
+
+  it('loads the analytics report from the protected backend and labels unavailable features honestly', async () => {
+    const from = '2026-06-01'
+    const to = '2026-06-30'
+    mocks.answers['/api/admin/analytics'] = {
+      generatedAt: Date.UTC(2026, 5, 30, 12),
+      range: { days: 30, from, to, bucket: 'day' },
+      users: {
+        totalProfiles: 12, enabledProfiles: 11, disabledProfiles: 1, createdInRange: 3, syncedInRange: 8,
+        series: [{ from, to, signups: 3 }],
+      },
+      contacts: { emailVerified: 6, phoneVerified: 9, bothContactsVerified: 5 },
+      training: {
+        loggedWorkouts: 22, trainingProfiles: 7, undatedWorkoutRecords: 1,
+        series: [{ from, to, loggedWorkouts: 22, trainingProfiles: 7 }],
+      },
+      subscriptions: { active: 4, activeTrials: 1, activeManualGrants: 2, expiringWithin7Days: 1, createdInRange: 3, expiredRecords: 2 },
+      payments: { recordedPayments: 0, verifiedRevenueMinor: null, currency: null, available: false, reason: 'No GymOn payment gateway is selected or configured.' },
+      notifications: { delivered: 10, accepted: 1, pending: 0, failed: 2, unknown: 0, queued: 1, retainedRows: 13, historyLimit: 3000 },
+      operations: { liveTrainingSessions: 1, storageWritable: true, auditLoggingEnabled: true, adminDataViewEnabled: false, serverBackupManaged: false },
+    }
+    const page = render(<Admin admin={{ id: 'adm_1', username: 'owneradmin', admin: true, owner: true, standalone: true }} />)
+    await settle()
+    act(() => page.querySelector('[data-slide-tab="analytics"]').click())
+    await settle()
+
+    const analytics = page.querySelector('[data-slide="analytics"]')
+    expect(analytics.textContent).toContain('Usage analytics')
+    expect(analytics.textContent).toContain('12')
+    expect(analytics.textContent).toContain('22')
+    expect(analytics.textContent).toContain('No GymOn payment gateway is selected or configured.')
+    expect(analytics.textContent).toContain('Not available')
+    expect(analytics.textContent).toContain('Not implemented')
+    expect(analytics.textContent).toContain('The portal uses one standalone admin credential')
+    expect(analytics.textContent).not.toContain('Payment successful')
   })
 })

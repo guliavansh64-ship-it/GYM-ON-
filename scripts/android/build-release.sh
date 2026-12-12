@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and signs the Android releases on the release machine:
-#   GymOn-<version>.apk      the Standard sideloaded APK (GitHub, opengym.ch): 180 px built in
+#   GymOn-<version>.apk      the Standard sideloaded APK (GitHub, gymon.toolsnetwork.online): 180 px built in
 #   GymOn-Plus-<version>.apk the Plus sideloaded APK: 240 px built in (PLUS_PX)
 #   GymOn-HD-<version>.apk   the HD sideloaded APK: sharper animations built in (HD_PX, 360)
 #   GymOn-Offline-<version>.apk  GymOn Offline: the F-Droid code without INTERNET, its own

@@ -137,6 +137,7 @@ describe('routine links: reading a link', () => {
     for (const url of [
       'gymon://r#' + P, 'gymon://r/#' + P, 'GYMON://r#' + P,
       'opengym://r#' + P, 'opengym://r/#' + P,
+      'https://gymon.toolsnetwork.online/r#' + P, 'https://www.gymon.toolsnetwork.online/r/#' + P,
       'https://gym.example.org/#/r/' + P, 'http://192.168.1.10:8080/#/r/' + P,
       linkFor(P),
     ]) expect(routinePayloadFromUrl(url), url).toBe(P)

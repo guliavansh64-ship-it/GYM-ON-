@@ -1,18 +1,15 @@
 // NFC stickers (v1.4.4): what an openGym sticker says, and what a tap on one does.
 //
 // The app writes plain NDEF URI records itself (lib/nfc.js, NfcTagsPlugin on the phones, Web NFC
-// in Chrome on Android). Two kinds:
+// in Chrome on Android). App-written stickers use the custom scheme, for example:
 //
-//   https://opengym.ch/nfc?do=start            start today's workout (or open the one running)
-//   https://opengym.ch/nfc?do=checkin&card=ID  show the gym membership code (views/CheckIn.jsx)
-//   https://opengym.ch/nfc?ex=ID               a machine: jump to that exercise in the workout
+//   gymon://nfc?do=start            start today's workout (or open the one running)
+//   gymon://nfc?do=checkin&card=ID  show the gym membership code (views/CheckIn.jsx)
+//   gymon://nfc?ex=ID               a machine: jump to that exercise in the workout
 //
-// An https link and not only our own scheme, because that is what a phone reads with the app
-// closed: Android hands the tag to the app through the NDEF_DISCOVERED filter in the manifest,
-// and iOS background tag reading only routes web links (custom schemes are not supported there);
-// until opengym.ch is an associated domain of the iPhone app, the link opens opengym.ch/nfc in
-// Safari, which hands it on as opengym://nfc?... A phone without openGym lands on that page too.
-// The short opengym:// forms (opengym://checkin, opengym://exercise/ID) are read as well.
+// The public https://gymon.toolsnetwork.online/nfc page is a separate bridge for a web link that
+// opens in a browser: it validates the query and hands it to the app as gymon://nfc?... . It is
+// not the URI written by the current app. The short legacy opengym:// forms are read too.
 //
 // Only our own stickers: nothing here reads, copies or emulates a gym's access card.
 import { effectiveRoutineIds, effectiveRoutines } from './history.js'
@@ -49,7 +46,7 @@ const fromQuery = q => {
 }
 
 /**
- * What a link read from a sticker (or handed over by opengym.ch/nfc) asks for, or null for
+ * What a link read from a sticker (or handed over by gymon.toolsnetwork.online/nfc) asks for, or null for
  * anything that is not one of ours. Never throws.
  */
 export function parseTagUrl(raw) {

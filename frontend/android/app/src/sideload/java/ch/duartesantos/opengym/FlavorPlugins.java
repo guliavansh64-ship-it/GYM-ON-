@@ -1,7 +1,7 @@
 package ch.duartesantos.opengym;
 
 
-/** The APK from GitHub and opengym.ch installs its own updates (InstallPlugin). */
+/** The APK from GitHub and gymon.toolsnetwork.online installs its own updates (InstallPlugin). */
 final class FlavorPlugins {
     private FlavorPlugins() {}
 

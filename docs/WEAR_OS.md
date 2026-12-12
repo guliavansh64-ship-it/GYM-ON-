@@ -124,7 +124,7 @@ with the same package name **and the same signing key**, so:
 | Phone app | Watch app |
 | --- | --- |
 | Google Play | Play Store on the watch → "Apps on your phone" → GymOn |
-| The APK from opengym.ch / GitHub | `GymOn-WearOS-watch-only-<version>.apk` of the same release (same key; up to 1.4.5 it was `GymOn-Wear-<version>.apk`) |
+| The APK from gymon.toolsnetwork.online / GitHub | `GymOn-WearOS-watch-only-<version>.apk` of the same release (same key; up to 1.4.5 it was `GymOn-Wear-<version>.apk`) |
 | F-Droid, GymOn Offline | none: no Google Play services, no Wear OS link |
 
 A watch with the other one looks to the phone exactly like a watch without the app. Settings →
