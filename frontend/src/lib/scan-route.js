@@ -1,8 +1,8 @@
 // What a scanned QR code is to openGym (Plan > Scan a QR code, components/ScanCode.jsx). Pure:
 // the text in, which handler it goes to out.
-//   { kind: 'routine-link', payload }  a friend's routine, https://opengym.ch/r#... (lib/routine-link.js)
+//   { kind: 'routine-link', payload }  a friend's routine, https://gymon.toolsnetwork.online/r#... (lib/routine-link.js)
 //   { kind: 'library', link }          a library routine's page, or another library page (lib/library-link.js)
-//   { kind: 'tag', url }               an NFC sticker link, opengym.ch/nfc?... (lib/nfc-tags.js)
+//   { kind: 'tag', url }               an NFC sticker link, gymon://nfc?... (lib/nfc-tags.js)
 //   { kind: 'unknown', text }          anything else, shown back as it was read
 import { routinePayloadFromUrl } from './routine-link.js'
 import { libraryLinkFromUrl } from './library-link.js'

@@ -52,6 +52,16 @@ describe('library links', () => {
     }
   })
 
+  it('recognizes the public site only when its index is configured', () => {
+    const index = 'https://gymon.toolsnetwork.online/routines/index.json'
+    expect(libraryLinkFromUrl('https://gymon.toolsnetwork.online/routines/bar-and-floor/')).toBeNull()
+    expect(libraryLinkFromUrl('https://gymon.toolsnetwork.online/routines/bar-and-floor/', index)).toMatchObject({
+      kind: 'routine', slug: 'bar-and-floor',
+      planUrl: 'https://gymon.toolsnetwork.online/routines/plans/bar-and-floor.opengym-plan.json',
+    })
+    expect(libraryBase()).toBeNull() // the Coach index has no public default
+  })
+
   it('reads only the library this instance points the Coach at', () => {
     const at = 'https://lib.example.org/gym/routines/index.json'
     expect(libraryBase(at)).toBe('https://lib.example.org/gym/routines/')

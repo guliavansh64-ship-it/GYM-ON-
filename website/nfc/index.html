@@ -6,10 +6,9 @@
 <title>GymOn sticker</title>
 <meta name="description" content="A GymOn NFC sticker: tap it with GymOn on your phone to start your workout or jump to an exercise.">
 <meta name="theme-color" content="#000000">
-<!-- Where a GymOn NFC sticker lands when the phone opens it in a browser (an iPhone until
-     opengym.ch is an associated domain of the app, or a phone without GymOn). The app wrote
-     https://opengym.ch/nfc?...; this hands the same query to the app as gymon://nfc?...
-     (frontend/src/lib/nfc-tags.js reads both). Nothing here reads or stores anything. -->
+<!-- A browser bridge for an https://gymon.toolsnetwork.online/nfc?... link, separate from the
+     custom-scheme URI written by the current app's NFC feature. This page validates the query and
+     hands it to the app as gymon://nfc?... . Nothing here reads or stores anything. -->
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/icon-180.png">

@@ -50,7 +50,7 @@ describe('tagUrl / parseTagUrl', () => {
 
   it('ignores legacy web URLs and anything that is not one of ours', () => {
     for (const raw of [
-      null, undefined, 42, '', 'not a url', 'https://evil.example/nfc?do=start', 'https://opengym.ch.evil.example/nfc?do=start',
+      null, undefined, 42, '', 'not a url', 'https://evil.example/nfc?do=start', 'https://gymon.toolsnetwork.online/nfc?do=start', 'https://opengym.ch.evil.example/nfc?do=start',
       'https://opengym.ch/privacy?do=start', 'https://opengym.ch/nfc?do=start', 'https://www.opengym.ch/nfc/?do=start',
       'https://opengym.ch/nfc.html?ex=0025', 'https://opengym.ch/nfc', 'https://opengym.ch/nfc?do=launch-missiles',
       'https://opengym.ch/nfc?ex=', 'https://opengym.ch/nfc?ex=%3Cscript%3E', 'gymon://exercise/', 'gymon://exercise/a/b',

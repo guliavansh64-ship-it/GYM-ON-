@@ -1,4 +1,4 @@
-// The HTML for GymOn's routine library at opengym.ch/routines: the list, one page per
+// The HTML for GymOn's routine library at gymon.toolsnetwork.online/routines: the list, one page per
 // routine, and the submit page. Plain template strings, every value through esc(). build.mjs
 // writes the files; this only returns text.
 import { FOOTER as SITE_FOOTER } from '../site/ref-template.mjs'
@@ -43,7 +43,7 @@ const ICON = {
 /* ------------------------------- the shell ------------------------------- */
 
 export function page(ctx, { title, description, canonical, body, script, robots, jsonld = [], ogImage, ogType = 'website', lang = 'en', current = '', bodyClass = '' }) {
-  const img = ogImage || 'https://opengym.ch/img/social.jpg'
+  const img = ogImage || 'https://gymon.toolsnetwork.online/img/social.jpg'
   return `<!DOCTYPE html>
 <html lang="${esc(lang)}">
 <head>
@@ -166,7 +166,7 @@ export function listPage(ctx, routines) {
   <aside class="rt-hero-how" aria-labelledby="how-h">
     <h2 id="how-h">Getting one into GymOn</h2>
     <ul>
-      <li>${ICON.phone}<div><b>On your phone</b><span>Open a routine, tap a day, and GymOn adds it beside your own.</span></div></li>
+      <li>${ICON.phone}<div><b>On your phone</b><span>Scan a day QR in GymOn, or open the link and tap Open in GymOn.</span></div></li>
       <li>${ICON.file}<div><b>The whole week</b><span>Download the plan file and import it under Plan, Import plan.</span></div></li>
       <li>${ICON.qr}<div><b>On a computer</b><span>Every routine has a QR code. Scan it with your phone camera or in GymOn and carry on there.</span></div></li>
     </ul>
@@ -240,7 +240,7 @@ ${cards}
 <section class="wrap rt-how" aria-labelledby="how2-h">
   <h2 id="how2-h">Getting one into GymOn</h2>
   <div class="rt-how-cols">
-    <div><h3>On your phone</h3><p>Open a routine and tap a day. GymOn opens and adds it next to your own routines. Nothing you already have is touched.</p></div>
+    <div><h3>On your phone</h3><p>Scan a day QR in GymOn to preview it, or open the link in a browser and tap <b>Open in GymOn</b>. It is added next to your own routines; nothing you already have is touched.</p></div>
     <div><h3>The whole week</h3><p>Grab the plan file instead and import it in the app under Plan, Import plan. It brings every day and, if you want, the weekdays too.</p></div>
     <div><h3>On a computer</h3><p>Every routine has a QR code. Scan it with your phone camera or in GymOn and carry on there.</p></div>
   </div>
@@ -356,7 +356,7 @@ export function routinePage(ctx, r, { cat, names, links, related = [] }) {
     ${links.some(Boolean) ? `<div class="way">
       <h3>${many ? 'One day at a time' : 'Straight into the app'}</h3>
       <div class="rt-daylinks">${r.sessions.map((s, i) => (links[i] ? `<a class="dl" href="${esc(links[i])}" data-copy="day" lang="${esc(lang)}">${esc(s.name)}</a>` : '')).join('')}</div>
-      <p class="rt-hint">On your phone, GymOn opens and adds the day. No app yet? You land on the download.</p>
+      <p class="rt-hint">Open this link in GymOn's QR scanner, or use the web preview's <b>Open in GymOn</b> button. No app yet? Get it from the download page.</p>
     </div>` : ''}
     <div class="way rt-qr" id="qr" hidden>
       <h3>On a computer</h3>
@@ -367,7 +367,7 @@ export function routinePage(ctx, r, { cat, names, links, related = [] }) {
           ${r.sessions.map((s, i) => (links[i] ? `<button type="button" role="tab" aria-selected="false" data-qr="${esc(links[i])}" lang="${esc(lang)}">${esc(s.name)}</button>` : '')).join('')}
         </div>
         <div class="rt-qrcard"><canvas id="qrc" width="200" height="200" role="img" aria-label="QR code"></canvas></div>
-        <p class="rt-hint">Scan with your phone camera or in GymOn. Got the app? It opens right there, ready to add.</p>
+        <p class="rt-hint">A day QR scanned in GymOn opens a direct preview; a phone camera opens the website. To scan the whole library page inside GymOn, configure its routines index first. Or download the plan file above.</p>
       </div>
     </div>
     <p class="rt-pop" data-pop role="status" hidden></p>
@@ -418,7 +418,7 @@ export function routinePage(ctx, r, { cat, names, links, related = [] }) {
     isPartOf: { '@type': 'CollectionPage', name: 'GymOn routines', url: ctx.url('') }
   }
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'GymOn', item: 'https://opengym.ch/' },
+    { '@type': 'ListItem', position: 1, name: 'GymOn', item: 'https://gymon.toolsnetwork.online/' },
     { '@type': 'ListItem', position: 2, name: 'Routines', item: ctx.url('') },
     { '@type': 'ListItem', position: 3, name: r.title, item: pageUrl }
   ] }
@@ -469,7 +469,7 @@ export function submitPage(ctx, langs) {
       <p class="rt-hint" id="src-hint">In GymOn, open a routine and tap Share, Share with a friend, then Copy link. For a whole week with several days, use Plan, Export plan and pick the file here.</p>
       <div class="rt-src">
         <div class="rt-field"><label for="link">Paste the link</label>
-          <textarea id="link" name="link" rows="2" spellcheck="false" autocomplete="off" placeholder="https://opengym.ch/r#1.d.…" aria-describedby="src-hint"></textarea></div>
+          <textarea id="link" name="link" rows="2" spellcheck="false" autocomplete="off" placeholder="https://gymon.toolsnetwork.online/r#1.d.…" aria-describedby="src-hint"></textarea></div>
         <span class="rt-or" aria-hidden="true">or</span>
         <div class="rt-field rt-file"><label for="plan">Pick a plan file</label>
           <input id="plan" name="plan" type="file" accept=".json,application/json"></div>

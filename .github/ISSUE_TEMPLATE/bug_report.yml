@@ -38,13 +38,13 @@ body:
       options:
         - iPhone app (App Store or TestFlight)
         - Apple Watch app
-        - Android app (APK from GitHub or opengym.ch)
+        - Android app (APK from GitHub or gymon.toolsnetwork.online)
         - Android app (Google Play)
         - Phone app on its own, no server ("Use on this device")
         - Phone app connected to my server
         - Web app in the browser, self-hosted (docker compose)
         - Web app on someone else's instance
-        - Demo (opengym.ch/demo)
+        - Demo (gymon.toolsnetwork.online/demo)
         - Frontend dev server (npm run dev)
         - Other / not sure
     validations:

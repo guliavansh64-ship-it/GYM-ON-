@@ -1,4 +1,4 @@
-// The community routines library (opengym.ch/routines): one place that knows what a routine file
+// The community routines library (gymon.toolsnetwork.online/routines): one place that knows what a routine file
 // is. The validator (validate.mjs), the site build (build.mjs) and the submit service
 // (service/server.mjs) all call checkRoutine() here, so a routine the service accepts is exactly a
 // routine CI accepts. No dependencies beyond Node itself.
@@ -468,7 +468,7 @@ export function linkBundle(r, i, cat) {
 export const toBase64Url = buf => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 /** A bundle as a link payload, `1.d.<deflate-raw, base64url>`, what CompressionStream makes in the app. */
 export const encodePayload = bundle => '1.d.' + toBase64Url(zlib.deflateRawSync(Buffer.from(JSON.stringify(bundle)), { level: 9 }))
-export const LINK_BASE = 'https://opengym.ch/r'
+export const LINK_BASE = 'https://gymon.toolsnetwork.online/r'
 export const MAX_LINK = 2000
 
 /** The day's https link, or null when it would be too long for a link (the plan file still works). */
@@ -493,10 +493,10 @@ export function decodePayload(p) {
   try { return JSON.parse(bytes.toString('utf8')) } catch { throw new Error('That link is cut off or garbled.') }
 }
 
-/** The payload of a GymOn link (`gymon://r#…`, legacy `opengym://r#…` or opengym.ch/r#…), or null. */
+/** The payload of a GymOn link (`gymon://r#…`, legacy `opengym://r#…` or gymon.toolsnetwork.online/r#…), or null. */
 export function payloadFromLink(s) {
   const t = String(s || '').trim()
-  const m = /^(?:https:\/\/(?:www\.)?opengym\.ch\/r\/?|(?:gymon|opengym):\/\/r\/?)#(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t) || /#\/r\/(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t)
+  const m = /^(?:https:\/\/(?:www\.)?(?:gymon\.toolsnetwork\.online|opengym\.ch)\/r\/?|(?:gymon|opengym):\/\/r\/?)#(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t) || /#\/r\/(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t)
   return m ? m[1] : null
 }
 

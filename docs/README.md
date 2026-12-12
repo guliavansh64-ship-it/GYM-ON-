@@ -20,7 +20,7 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | [Backup to WebDAV](WEBDAV_BACKUP.md) | You want a daily copy in your own Nextcloud or WebDAV folder, and to restore it on a new phone |
 | [Calendar feed](CALENDAR.md) | Your planned sessions (and finished workouts) should show up in Apple, Google or Outlook calendar |
 
-The [live demo](https://opengym.ch/demo/) is the real app with example data, nothing
+The [live demo](https://gymon.toolsnetwork.online/demo/) is the real app with example data, nothing
 to install.
 
 ## Hosting it
@@ -28,6 +28,7 @@ to install.
 | Guide | Read it when |
 |---|---|
 | [Self-hosting](SELF_HOSTING.md) | You're setting up an instance. Start here: running it, passkeys and HTTPS, users, backups, updates, troubleshooting |
+| [Free self-hosting on hardware you own](SELF_HOSTING_FREE.md) | You want to avoid paid cloud hosting: run Docker at home and use Tailscale privately or a tunnel for public access; hardware, internet and domain costs may still apply |
 | [HTTPS at home](SELF_HOSTING_HTTPS.md) | You want valid certificates on your LAN without exposing the server to the internet |
 | [On a Mac](SELF_HOSTING_MAC.md) | You want to run it on a Mac at home, with Colima instead of Docker Desktop and Tailscale for HTTPS |
 | [Kubernetes](SELF_HOSTING_KUBERNETES.md) | You run a cluster instead of Docker Compose |

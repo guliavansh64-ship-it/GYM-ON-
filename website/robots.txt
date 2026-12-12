@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://opengym.ch/sitemap.xml
-Sitemap: https://opengym.ch/routines/sitemap.xml
+Sitemap: https://gymon.toolsnetwork.online/sitemap.xml
+Sitemap: https://gymon.toolsnetwork.online/routines/sitemap.xml

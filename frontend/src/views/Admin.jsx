@@ -17,6 +17,8 @@ import { oidcOn } from '../lib/oidc.js'
 import { libraryOf } from '../lib/shared-api.js'
 import AdminCoach from './AdminCoach.jsx'
 import AdminCommunity from './AdminCommunity.jsx'
+import AdminNotifications from './AdminNotifications.jsx'
+import AdminAnalytics from './AdminAnalytics.jsx'
 import AdminOidc from '../components/AdminOidc.jsx'
 import '../admin.css'
 
@@ -94,11 +96,12 @@ function UserDetail({ id, viewerOwner, viewerId = null, standalone = false, onCh
     document.body.appendChild(a); a.click(); a.remove()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
-  const doDelete = () => {
-    api('/api/admin/user/delete', { method: 'POST', body: JSON.stringify({ id: u.id }) })
-      .then(() => { toast(adminT('Account deleted')); onChanged(); close() })
-      .catch(e => toast(e.message))
-  }
+  const doDelete = () => api('/api/admin/user/delete/prepare', { method: 'POST', body: JSON.stringify({ id: u.id }) })
+    .then(({ confirmationToken }) => api('/api/admin/user/delete', {
+      method: 'POST', body: JSON.stringify({ id: u.id, confirmationToken }),
+    }))
+    .then(() => { toast(adminT('Account deleted')); onChanged(); close() })
+    .catch(e => toast(e.message))
   const setDisabled = disabled => {
     api('/api/admin/user/disable', { method: 'POST', body: JSON.stringify({ id: u.id, disabled }) })
       .then(() => { toast(adminT(disabled ? 'User disabled' : 'User enabled')); onChanged(); close() })
@@ -180,25 +183,25 @@ function UserDetail({ id, viewerOwner, viewerId = null, standalone = false, onCh
           : confirmSheet({ title: adminT('Disable {0}?', u.name), message: adminT('They are signed out everywhere and can no longer sync or log in until re-enabled. Their data stays.'), confirmText: adminT('Disable'), danger: true, onConfirm: () => setDisabled(true) })}>
         {adminT(u.disabled ? 'Enable account' : 'Disable account')}</button>
       <div className="adm-hint">{adminT(u.disabled ? 'Enabling lets them sign in and sync again.' : 'Disabling signs them out everywhere and blocks sign-in. Nothing is deleted.')}</div>
-      {/* The one destructive action in the app (issue #107), so it asks twice and offers the
-          export first — that history is theirs. The second step names the account again, because
-          the first sheet can be dismissed by anyone who was not reading. */}
+      {/* The server also snapshots DATA_DIR and requires a bound, one-use confirmation token;
+          the UI's two sheets are extra clarity, not the security boundary. */}
       <button className="btn danger" style={{ margin: '14px 0 4px' }}
         onClick={() => confirmSheet({
           title: adminT("Delete {0}?", u.name),
-          message: adminT("Everything goes: their workouts, weigh-ins, routines, passkeys, notifications and sharing. This cannot be undone, and the invite code they joined with stays used. ") + (view ? adminT("Download their data first if they might want it.") : adminT("If they might want their history, ask them to export a backup first.")),
+          message: adminT("Everything goes: their workouts, weigh-ins, routines, passkeys, notifications and sharing. The server first saves a private full data-directory snapshot on this same server; it is a recovery aid, not an off-site backup. The invite code they joined with stays used. ") + (view ? adminT("Download their data first if they might want it.") : adminT("If they might want their history, ask them to export a backup first.")),
           confirmText: adminT("Continue"),
           danger: true,
           onConfirm: () => confirmSheet({
             title: adminT('Delete {0} for good?', u.name),
-            message: adminT('Last chance. There’s no undo and no backup of this on the server.'),
+            message: adminT('Last chance. The server will save a private recovery snapshot first. The account cannot be restored from the Admin Portal; snapshots stay on this server until an operator removes them.'),
             confirmText: adminT('Delete account'),
             danger: true,
             onConfirm: doDelete,
           }),
         })}>{adminT("Delete account")}</button>
       {view && <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>{adminT("Download their data")}</button>}
-      <div className="adm-hint">{adminT("Deleting removes the account and every trace of its training history from this server.")}</div>
+      <div className="adm-hint">{adminT('The live account is removed, but a private recovery snapshot remains on this server until an operator removes it.')}</div>
+      <div className="adm-hint">{adminT('Snapshots stay under DATA_DIR/admin-deletion-backups/. The default limit is 10; when it is full, an operator must archive or remove an older snapshot before another account can be deleted. This does not replace an off-site backup.')}</div>
       {pwInstance && <>
         <button className="btn" style={{ margin: '14px 0 4px' }} onClick={resetPassword}>{adminT('Reset password')}</button>
         <div className="adm-hint">{u.password
@@ -676,7 +679,7 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
   const viewerOwner = standalone ? !!admin.owner : !!(users || []).find(u => u.id === me.id)?.owner
   const openUser = id => openSheet(close => <UserDetail id={id} viewerOwner={viewerOwner} viewerId={me?.id ?? null} standalone={standalone} onChanged={loadUsers} close={close} />)
   const liveUsers = (users || []).filter(u => u.live)
-  const activeCount = (users || []).filter(u => u.lastSync && Date.now() - u.lastSync < 7 * 86400000).length
+  const syncedCount = (users || []).filter(u => u.lastSync && Date.now() - u.lastSync < 7 * 86400000).length
   const disabledCount = (users || []).filter(u => u.disabled).length
   const openInvites = (invites || []).filter(i => !i.usedBy).length
   const activeModules = [!!storeConfig?.coach, oidcOn(storeConfig), !!libraryOf(storeConfig), trainersOn].filter(Boolean).length
@@ -712,11 +715,27 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
       badge: activeModules || null,
     },
     {
+      id: 'notifications',
+      icon: 'bell',
+      label: adminT('Notifications'),
+      title: adminT('Notification Services'),
+      desc: adminT('Provider settings, transactional templates, delivery history, trial and subscription controls.'),
+      badge: null,
+    },
+    {
       id: 'audit',
       icon: 'history',
       label: adminT('Activity'),
       title: adminT('Audit & Privacy'),
       desc: adminT('Authentication history, admin changes, and server data policy.'),
+      badge: null,
+    },
+    {
+      id: 'analytics',
+      icon: 'chartLine',
+      label: adminT('Analytics'),
+      title: adminT('Usage analytics'),
+      desc: adminT('Aggregate usage, subscriptions, notifications, and backend readiness from saved records.'),
       badge: null,
     },
   ]
@@ -770,7 +789,7 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
           </div>
           <div className="adm-subline">
             {standalone ? `${admin.username || adminT('admin')} · ` : ''}
-            {users ? adminT('{0} users · {1} active this week', users.length, activeCount) : usersErr ? adminT("Could not load") : adminT("Loading…")}
+            {users ? adminT('{0} users · {1} synced this week', users.length, syncedCount) : usersErr ? adminT("Could not load") : adminT("Loading…")}
           </div>
         </div>
       </div>
@@ -808,8 +827,8 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
         <div className="adm-kpi-val">{users ? liveUsers.length : '–'}</div>
       </button>
       <button type="button" className="adm-kpi" onClick={() => goSection(0)}>
-        <div className="adm-kpi-top"><span>{adminT('Active 7 days')}</span><Icon name="chartLine" /></div>
-        <div className="adm-kpi-val">{users ? activeCount : '–'}</div>
+        <div className="adm-kpi-top"><span>{adminT('Synced 7 days')}</span><Icon name="chartLine" /></div>
+        <div className="adm-kpi-val">{users ? syncedCount : '–'}</div>
       </button>
       <button type="button" className="adm-kpi" onClick={() => goSection(0)}>
         <div className="adm-kpi-top"><span>{adminT('Disabled')}</span><Icon name="shield" /></div>
@@ -955,9 +974,15 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
             )}
           </section>
 
-          {/* Slide 4: Audit Log & Privacy Policy */}
-          <section className={'adm-slide' + (sectionIdx === 3 ? ' active' : '')} data-slide="audit" aria-hidden={sectionIdx !== 3}>
+          {/* Slide 4: notification services, transactional templates, delivery history and subscriptions */}
+          <section className={'adm-slide' + (sectionIdx === 3 ? ' active' : '')} data-slide="notifications" aria-hidden={sectionIdx !== 3}>
             {secBanner(sections[3])}
+            {sectionIdx === 3 && <AdminNotifications />}
+          </section>
+
+          {/* Slide 5: Audit Log & Privacy Policy */}
+          <section className={'adm-slide' + (sectionIdx === 4 ? ' active' : '')} data-slide="audit" aria-hidden={sectionIdx !== 4}>
+            {secBanner(sections[4])}
             <AuditCard tick={tick} owner={viewerOwner} />
             <div className="card">
               <h2 style={{ margin: '0 0 4px' }}>{adminT('Data access & privacy')}</h2>
@@ -968,6 +993,12 @@ export default function Admin({ admin = null, onLogout = null, onAdminChange = n
                   : adminT("You run this server. Training data belongs to the people who logged it, so here you see counts, not workouts. It is readable on disk, not in the app.")}
               </div>
             </div>
+          </section>
+
+          {/* Slide 6: Aggregate usage analytics and explicit integration boundaries. */}
+          <section className={'adm-slide' + (sectionIdx === 5 ? ' active' : '')} data-slide="analytics" aria-hidden={sectionIdx !== 5}>
+            {secBanner(sections[5])}
+            {sectionIdx === 5 && <AdminAnalytics />}
           </section>
         </div>
       </div>

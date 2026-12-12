@@ -1,7 +1,10 @@
 # Self-hosting GymOn
 
 GymOn is two small containers (a web server and an API) plus a folder of your data.
-This guide takes you from "just cloned it" to "using it from my phone over the internet".
+This guide takes you from "just cloned it" to "using it from my phone over the internet". If you
+want to avoid paid cloud hosting and run GymOn on hardware you already own, start with the
+[free self-hosting guide](SELF_HOSTING_FREE.md); your internet connection, electricity, a domain
+and any hardware or hosting you buy can still cost money.
 
 **On this page**
 
@@ -1204,6 +1207,36 @@ ADMIN_DATA_VIEW=on
 
 brings back the workout history and the weigh-ins, and every look is written to the activity log
 and to that member's own sharing log.
+
+### Admin account deletion backups
+
+Deleting a profile from the Admin Portal is a server-enforced two-step operation. Before the final
+request, the API copies the current `DATA_DIR` into
+`DATA_DIR/admin-deletion-backups/<id>/snapshot/`, writes a private manifest, then issues a one-use
+confirmation token bound to that admin and account. The token expires after five minutes. The
+final delete refuses a missing, expired, mismatched or reused token, and it also refuses to delete
+if the snapshot has been removed. If the snapshot cannot be made, the account is left untouched.
+
+These snapshots contain the **whole instance data directory**, including account records, profile
+state, the server secret, provider configuration, uploads and other users' data. They are kept
+with directory mode `0700` and file mode `0600`; protect them as carefully as `data/`. The normal
+host-level backup of `data/` includes them. They are on the same storage as the running instance,
+so they can help recover an accidental deletion but are **not** protection against disk loss and
+are not a substitute for an off-site backup. Snapshots can be large, especially when the instance
+stores videos.
+
+The default limit is ten completed snapshots. No old snapshot is deleted automatically. Once the
+limit is reached, account deletion stops until an operator archives or removes a snapshot. Set
+`ADMIN_DELETE_BACKUPS_MAX` to a value from 1 to 100 if you need a different cap. To archive them
+separately before clearing space, for example:
+
+```bash
+tar czf gymon-admin-deletion-backups-$(date +%F).tar.gz data/admin-deletion-backups/
+```
+
+The Admin Portal does not provide a restore action: restoring an instance snapshot is an operator
+operation. Stop GymOn first, keep a copy of the current data directory, and restore the snapshot's
+`DATA_DIR` contents only if you understand the effect on every account and service credential.
 
 ## 8. Updating
 

@@ -98,9 +98,11 @@ On the admin card pick **OpenRouter**, then **Sign in with OpenRouter**: openrou
 approve GymOn and hands back an API key of your own, billed to your OpenRouter credits (its
 official OAuth PKCE flow, https://openrouter.ai/docs/guides/overview/auth/oauth). The key is filed
 like a pasted one. The default model is `openrouter/auto`, OpenRouter's router; **List models**
-shows the rest with a price hint. On the phone the same button opens the system browser and comes
-back through `https://opengym.ch/openrouter/` into the app; "Paste a code instead" uses
-OpenRouter's no-callback mode when the way back is blocked.
+shows the rest with a price hint. On the phone the button opens the system browser. The app's
+`PHONE_CALLBACK` is currently empty, so OpenRouter uses its no-callback mode and you return to the
+app and choose **Paste a code instead**. The `/openrouter/` page is a bridge for deployments that
+enable a web callback; it is not used by the current phone flow. The app's `gymon://openrouter`
+return scheme remains registered.
 
 Anthropic and Google offer third-party apps no sign-in that buys API access, so those stay API
 keys: the card links to each provider's key page, a pasted key of the wrong provider's shape
@@ -404,9 +406,11 @@ Catalogue ids only, checked against your equipment. A question gets a library sl
 ### Routines library
 
 The Coach can suggest routines from a library: the built-in starter plans, and community routines
-from an index the **app** reads (default `https://opengym.ch/routines/index.json`, set on the
-admin card under Advanced, `off` for none; cached a day, simply absent when it cannot be read).
-The few entries that match a question go along with it. Format: [ROUTINES_LIBRARY.md](ROUTINES_LIBRARY.md).
+from an HTTPS index the **app** reads (set on the admin card under Advanced; it is empty by default,
+so only the built-in plans are used until an admin opts in; cached a day, simply absent when it
+cannot be read). The public index is `https://gymon.toolsnetwork.online/routines/index.json`.
+The few entries that match a question go along with it. Format:
+[ROUTINES_LIBRARY.md](ROUTINES_LIBRARY.md).
 
 ### Web research
 

@@ -5,6 +5,7 @@ import { routeScannedText, shownText } from './scan-route.js'
 describe('routing a scanned code', () => {
   it('sends a friend’s routine link to its preview', () => {
     expect(routeScannedText('https://gym.example/#/r/1.j.e30')).toEqual({ kind: 'routine-link', payload: '1.j.e30' })
+    expect(routeScannedText('https://gymon.toolsnetwork.online/r#1.j.e30')).toEqual({ kind: 'routine-link', payload: '1.j.e30' })
     expect(routeScannedText('gymon://r#1.j.e30')).toEqual({ kind: 'routine-link', payload: '1.j.e30' })
   })
 

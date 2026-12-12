@@ -4,14 +4,17 @@ Short answers, with a link to the long one.
 
 ### What does it cost?
 
-Nothing. GymOn is open source under the AGPL: no subscription, no paid tier, no ads. If you'd like
-to support it anyway, there's [Buy Me a Coffee](https://buymeacoffee.com/duartesantos).
+GymOn itself is open source under the AGPL: no subscription, paid tier or ads. The phone app and
+browser demo cost nothing to use. A self-hosted server is free software, but the machine, electricity,
+internet connection, domain and any hosting you choose are separate costs. See the
+[free self-hosting guide](SELF_HOSTING_FREE.md) for a no-paid-cloud setup on hardware you already
+own. If you'd like to support GymOn anyway, there's [Buy Me a Coffee](https://buymeacoffee.com/duartesantos).
 
 ### Do I need my own server?
 
 No, there are three ways to use it:
 
-- **Try it:** the [online demo](https://opengym.ch/demo/) runs entirely in your
+- **Try it:** the [online demo](https://gymon.toolsnetwork.online/demo/) runs entirely in your
   browser with example data.
 - **Phone only:** the Android app needs no server and no account; everything stays on the phone.
   See [MOBILE.md](MOBILE.md).
@@ -33,7 +36,7 @@ in. Join the [tester group](https://groups.google.com/g/opengym-testers/about), 
 APK is the way to go. It's published with a `.sha256` next to every release, comes in three sizes
 (Standard, Plus, HD) and updates itself, plus GymOn Offline, a build with no internet permission at
 all. Get it from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or
-[opengym.ch](https://opengym.ch).
+[gymon.toolsnetwork.online](https://gymon.toolsnetwork.online).
 
 ### Which watches work?
 

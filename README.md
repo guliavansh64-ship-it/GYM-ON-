@@ -22,7 +22,7 @@
 <a href="https://trendshift.io/repositories/88268?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-88268" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/88268" alt="DuarteSantos8%2FopenGym | Trendshift" width="250" height="55"/></a>
 <a href="https://trendshift.io/repositories/88268?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-88268" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/88268/weekly?language=JavaScript" alt="DuarteSantos8%2FopenGym | Trendshift" width="250" height="55"/></a>
 
-[Website](https://opengym.ch) · [Live demo](https://opengym.ch/demo/) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Website](https://gymon.toolsnetwork.online) · [Live demo](https://gymon.toolsnetwork.online/demo/) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 <a href="https://buymeacoffee.com/duartesantos"><img src="assets/readme/badge-coffee.svg" alt="Buy me a coffee" height="40"></a>
 <a href="https://ko-fi.com/opengym"><img src="assets/readme/badge-kofi.svg" alt="Support GymOn on Ko-fi" height="40"></a>
@@ -39,7 +39,7 @@ sign-in, works offline, syncs between your phone and your laptop.
 No account on someone else's server, no subscription, no ads, no telemetry. One
 `docker compose up` and it's running.
 
-The [in-browser demo](https://opengym.ch/demo/) is the real app with example data,
+The [in-browser demo](https://gymon.toolsnetwork.online/demo/) is the real app with example data,
 if you want to try it before installing anything.
 
 ## Features
@@ -144,7 +144,10 @@ The full list of what changed release by release is in the [changelog](CHANGELOG
 
 ## Quick start
 
-You need [Docker](https://docs.docker.com/get-docker/) with Compose.
+You need [Docker](https://docs.docker.com/get-docker/) with Compose. GymOn itself is free software;
+for a self-host on hardware you already own, see the
+[free self-hosting guide](docs/SELF_HOSTING_FREE.md). Hardware, electricity, internet, domain and
+optional hosting costs are separate.
 
 ```bash
 git clone https://github.com/DuarteSantos8/openGym GymOn
@@ -213,13 +216,13 @@ the phone, no account) or connect them to your server and sync.
 | | Get it |
 |---|---|
 | **iPhone and iPad**, with the **Apple Watch** app | The [App Store](https://apps.apple.com/app/id6822275400), in every App Store country |
-| **Android** | The signed APK from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch), in three sizes: **Standard** (`GymOn-X.Y.Z.apk`, animations at 180 px, about 315 MB), **Plus** (`GymOn-Plus-X.Y.Z.apk`, 240 px, about 424 MB) and **HD** (`GymOn-HD-X.Y.Z.apk`, 360 px, about 760 MB). It updates itself and stays the kind you picked |
+| **Android** | The signed APK from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or [gymon.toolsnetwork.online](https://gymon.toolsnetwork.online), in three sizes: **Standard** (`GymOn-X.Y.Z.apk`, animations at 180 px, about 315 MB), **Plus** (`GymOn-Plus-X.Y.Z.apk`, 240 px, about 424 MB) and **HD** (`GymOn-HD-X.Y.Z.apk`, 360 px, about 760 MB). It updates itself and stays the kind you picked |
 | **Google Play** | In closed testing: Google wants 12 testers for 14 days before it lets everyone in. Join the [tester group](https://groups.google.com/g/opengym-testers/about), then [opt in](https://play.google.com/apps/testing/com.gymon.app). It installs over the GymOn APK and keeps your GymOn data |
 | **Wear OS watch** (beta) | Rides along with the Google Play test: once Google's watch review is done, "GymOn" shows up in the Play Store on your Galaxy Watch, Pixel Watch and friends. Details: [docs/WEAR_OS.md](docs/WEAR_OS.md) |
 
 Every GymOn APK sits next to its `.sha256`. The APK and the Play app share one signing key, so you can
 switch between them (or between Standard, Plus and HD) without losing data. Existing openGym Android
-installs use a different package ID: [export your backup before installing GymOn](https://opengym.ch/android-migration.html).
+installs use a different package ID: [export your backup before installing GymOn](https://gymon.toolsnetwork.online/android-migration.html).
 Details, building it
 yourself and connecting to your server: [docs/MOBILE.md](docs/MOBILE.md).
 
@@ -245,7 +248,7 @@ frontend, sync, the exercise media and the watch.
 The training logic (progression rules, 1RM, how a logged session is read back) lives in pure
 functions under `frontend/src/lib/` with tests beside them. The HTTP API is documented as an
 OpenAPI spec in [`api/openapi.yaml`](api/openapi.yaml), browsable at
-[opengym.ch/api.html](https://opengym.ch/api.html).
+[gymon.toolsnetwork.online/api.html](https://gymon.toolsnetwork.online/api.html).
 
 ### How sync works
 
@@ -288,6 +291,7 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 |---|---|
 | Get a quick answer | [FAQ](docs/FAQ.md) |
 | Set up my own instance | [Self-hosting](docs/SELF_HOSTING.md) |
+| Self-host without paid cloud hosting | [Free self-hosting guide](docs/SELF_HOSTING_FREE.md) |
 | Use the Android or iPhone app | [Phone app](docs/MOBILE.md) |
 | Bring my history from another app | [Importing data](docs/DATA_IMPORTS.md) |
 | Turn on the AI coach | [AI coach](docs/AI_COACH.md) |

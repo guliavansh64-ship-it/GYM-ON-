@@ -1,10 +1,10 @@
-// opengym.ch failover. Normally this Worker is NOT in front of opengym.ch at all: every request
-// goes straight through the Cloudflare Tunnel to the homelab and costs no Worker requests.
+// gymon.toolsnetwork.online failover. Normally this Worker is NOT in front of the site at all:
+// every request goes straight through the Cloudflare Tunnel to the homelab and costs no Worker requests.
 //
 // scheduled(): once a minute (Cron Trigger) it checks the homelab four times, 15 s apart.
-//   Two failed checks in a row → it adds the route opengym.ch/* so this Worker serves the
-//   static copy (cloudflare/build.sh). Two good checks in a row → it removes the route again.
-//   Needs the secret CF_API_TOKEN (Zone → Workers Routes → Edit, zone opengym.ch).
+//   Two failed checks in a row → it adds the route gymon.toolsnetwork.online/* so this Worker serves
+//   the static copy (cloudflare/build.sh). Two good checks in a row → it removes the route again.
+//   Needs CF_API_TOKEN and the ZONE_ID for the Cloudflare zone containing gymon.toolsnetwork.online.
 //
 // fetch(): only runs while the route exists (an outage). It still asks the homelab first, so
 //   visitors get the real site the moment it is back, even before the timer removes the route.
@@ -74,9 +74,9 @@ export async function failover(env, deps = {}) {
   const sleep = deps.sleep || (ms => new Promise(r => setTimeout(r, ms)))
   const checks = deps.checks || 4
   const gap = deps.gap ?? 15000
-  const pattern = env.ROUTE_PATTERN || 'opengym.ch/*'
+  const pattern = env.ROUTE_PATTERN || 'gymon.toolsnetwork.online/*'
   const script = env.SCRIPT_NAME || 'opengym'
-  const origin = env.ORIGIN || 'https://opengym.ch'
+  const origin = env.ORIGIN || 'https://gymon.toolsnetwork.online'
   if (!env.CF_API_TOKEN || !env.ZONE_ID) {
     console.log('failover: CF_API_TOKEN or ZONE_ID missing, doing nothing')
     return 'unconfigured'

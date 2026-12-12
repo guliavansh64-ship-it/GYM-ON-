@@ -1,4 +1,4 @@
-// "Share with a friend" (v1.4.4): one routine as a link, https://opengym.ch/r#<payload>.
+// "Share with a friend" (v1.4.4): one routine as an app link, gymon://r#<payload>.
 //
 // The payload is a plan file (lib/plan-share.js buildPlanBundle) holding just that routine, so it
 // carries the same `opengym_plan` format version and the receiving app reads it with the same
@@ -8,15 +8,10 @@
 //   <payload> = <link format>.<encoding>.<base64url>      e.g. 1.d.q1YqzkxRslIqS...
 //   encoding  d = deflate-raw (CompressionStream), j = plain JSON (a browser without one)
 //
-// It lives in the URL FRAGMENT: browsers never send that part to a server, so opengym.ch only
-// serves the page (website/r/index.html) and never sees the routine. The same payload opens the
-// app as gymon://r#<payload> (legacy opengym://r links remain readable), Android's
-// https://opengym.ch/r filter, or a web app at <server>/#/r/<payload>.
-//
-// Which of those a link names (#1337): the phone apps and the demo link to opengym.ch/r, which
-// opens the app on the friend's phone and has a box for "I run my own server". The web app on a
-// self-hosted server links to itself, <server>/#/r/<payload>, so a friend on the same server
-// lands straight in it (and the hash route works on every server version, old ones included).
+// It lives in the URL FRAGMENT: browsers never send that part to a server. The custom-scheme app
+// link keeps the payload on-device; the public website at gymon.toolsnetwork.online/r can also read
+// the same payload from its fragment. A self-hosted web app links to <server>/#/r/<payload>, so a
+// friend on the same server lands straight in it (and the hash route works on every server version).
 //
 // Besides the plan file, the bundle carries two things an older app simply ignores: `from`, the
 // sender's name when they chose to add it, and `names`, the English catalogue names of the
@@ -161,14 +156,13 @@ export async function decodePayload(payload) {
   return data
 }
 
-/** A link for the payload: opengym.ch/r, or `server`'s own hash route when one is given. */
+/** A link for the payload: GymOn's app scheme, or `server`'s own hash route when given. */
 export const linkFor = (payload, server = '') => (server ? `${server}#/r/${payload}` : `${LINK_BASE}#${payload}`)
 
 /**
  * The server a web app's links point at (#1337): its own address with the subpath it is served
- * under (lib/app-base.js), or '' for opengym.ch/r. '' in the phone apps (the friend's phone opens
- * an opengym.ch link in the app, a server's address only in the browser), in the demo (no server
- * behind it), and on opengym.ch itself.
+ * under (lib/app-base.js), or '' for the phone apps, demo, and GymOn's public site. In those
+ * contexts the custom-scheme link is used; self-hosted web apps link to their own hash route.
  */
 export function ownServer(loc = globalThis.location, { mobile = false, demo = false } = {}) {
   if (mobile || demo || !loc) return ''
@@ -194,9 +188,11 @@ export async function routineLink(S, routine, opts = {}) {
 
 const PAYLOAD_RE = /^\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+$/
 
+const PUBLIC_ROUTINE_HOSTS = new Set(['gymon.toolsnetwork.online'])
+
 /**
  * The payload of a routine link, or null for anything else. Never throws. Reads
- *   https://opengym.ch/r#P  https://opengym.ch/r/#P  (www. too)
+ *   https://gymon.toolsnetwork.online/r#P
  *   gymon://r#P  gymon://r/#P  (and legacy opengym://r links)
  *   any web app's  .../#/r/P  (the hash route the website's "Open in the web app" uses)
  */
@@ -209,6 +205,11 @@ export function routinePayloadFromUrl(raw) {
   const proto = u.protocol.toLowerCase()
   const route = /^\/r\/([^/?#]+)\/?$/.exec(hash)
   if (route) return ok(route[1])
+  if (proto === 'https:') {
+    const host = (u.hostname || '').toLowerCase().replace(/^www\./, '')
+    if (PUBLIC_ROUTINE_HOSTS.has(host) && /^\/r\/?$/.test(u.pathname)) return ok(hash)
+    return null
+  }
   if (proto !== 'gymon:' && proto !== 'opengym:') return null
   const host = (u.hostname || '').toLowerCase()
   const rest = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '')

@@ -180,7 +180,7 @@ const BOOT = (() => {
   } catch { return null }
 })()
 
-// The instance's routines library, for a link into a library that is not opengym.ch's.
+// The instance's configured routines library, including the public library if an admin set its index URL.
 const libraryIndex = () => import('../lib/routine-library.js').then(m => m.indexUrl()).catch(() => null)
 
 /** What an incoming link asks for: a friend's routine ({ payload }), a library one ({ link }), or null. */
@@ -194,9 +194,10 @@ const openIncoming = item => (item.payload ? openRoutinePayload(item.payload) : 
 
 /**
  * Listens for routine links for the whole app: the one the web app opened with, a later
- * #/r/... in the address bar, and in the phone apps opengym://r#... and https://opengym.ch/r#...
- * plus a whole library routine, https://opengym.ch/routines/<slug>/ (lib/library-link.js).
- * One that arrives before the app is set up waits until it is.
+ * #/r/... in the address bar, and phone URLs handed to the app as gymon://r#... or
+ * https://gymon.toolsnetwork.online/r#... (for example by the in-app scanner). The OS does not
+ * auto-open the current apps for HTTPS links. A configured library routine is handled too
+ * (lib/library-link.js). One that arrives before the app is set up waits until it is.
  */
 export function useRoutineLinks(ready) {
   const readyRef = useRef(ready)
@@ -210,7 +211,7 @@ export function useRoutineLinks(ready) {
     const got = url => {
       const item = incomingLink(url)
       if (item) { take(item); return !!item.payload }
-      // Not opengym.ch's library: maybe the one this instance's Coach reads.
+      // Maybe the one this instance's Coach reads; public and self-hosted indexes are configured the same way.
       if (MOBILE && /^https?:/i.test(url)) libraryIndex().then(at => { const it = at && incomingLink(url, at); if (it) take(it) })
       return false
     }

@@ -68,6 +68,11 @@ async function start(t, env = {}) {
     });
     return { status: r.status, body: await r.json().catch(() => null), headers: r.headers };
   };
+  h.deleteAsAdmin = async id => {
+    const prepared = await h.call('u_admin', 'POST', '/api/admin/user/delete/prepare', { id });
+    if (prepared.status !== 200) return prepared;
+    return h.call('u_admin', 'POST', '/api/admin/user/delete', { id, confirmationToken: prepared.body.confirmationToken });
+  };
   h.put = (who, bytes, declare) => fetch(`${h.api}/api/media/${M.sha(bytes)}`, { method: 'PUT', headers: { Cookie: `gymsid=${mint(who)}`, 'Content-Type': declare }, body: bytes });
   h.raw = (who, p) => fetch(h.api + p, { headers: { Cookie: `gymsid=${mint(who)}` } });
   h.share = (who, body) => h.call(who, 'POST', '/api/shared', { consent: CONSENT, lang: 'en', ...body });
@@ -344,7 +349,7 @@ test('account deletion withdraws everything; an importer keeps the copy', async 
   await h.put('u_dan', sound, 'audio/wav');
   const s = await h.share('u_dan', { type: 'sound', payload: { name: 'Beep', m: ref(sound, 'audio/wav', 'audio', { width: 1, height: 1 }) } });
   await h.call('u_ben', 'POST', `/api/shared/${s.body.id}/import`, {});
-  const del = await h.call('u_admin', 'POST', '/api/admin/user/delete', { id: 'u_dan' });
+  const del = await h.deleteAsAdmin('u_dan');
   assert.equal(del.status, 200);
   assert.equal((await h.call('u_cleo', 'GET', '/api/shared')).body.items.length, 0);
   assert.equal((await h.raw('u_ben', `/api/media/${M.sha(sound)}`)).status, 200, 'Ben\'s copy stays');
@@ -425,7 +430,7 @@ test('account deletion keeps a file someone else shared too', async t => {
   const body = { type: 'sound', payload: { name: 'Beep', m: ref(sound, 'audio/wav', 'audio', { width: 1, height: 1 }) } };
   await h.share('u_dan', body);
   const e = await h.share('u_eve', body);
-  assert.equal((await h.call('u_admin', 'POST', '/api/admin/user/delete', { id: 'u_dan' })).status, 200);
+  assert.equal((await h.deleteAsAdmin('u_dan')).status, 200);
   assert.ok(fs.existsSync(path.join(h.dataDir, 'shared', 'media', M.sha(sound) + '.wav')));
   assert.equal((await h.raw('u_ben', `/api/shared/media/${M.sha(sound)}`)).status, 200);
   assert.equal((await h.call('u_ben', 'GET', '/api/shared')).body.items.map(i => i.id).join(), e.body.id);

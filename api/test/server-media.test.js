@@ -58,6 +58,13 @@ async function start(t, env = {}) {
   h.get = (hash, uid = U1, headers) => fetch(`${h.api}/api/media/${hash}`, { headers: headers || cookie(uid) });
   h.post = (route, body, uid = U1) => fetch(`${h.api}${route}`, { method: 'POST', headers: { ...cookie(uid), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   h.pushState = (state, uid = U1) => fetch(`${h.api}/api/data`, { method: 'PUT', headers: { ...cookie(uid), 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) });
+  h.deleteAdmin = async id => {
+    const headers = { Cookie: adminCookie, Origin: ORIGIN, 'Content-Type': 'application/json' };
+    const prepare = await fetch(`${h.api}/api/admin/user/delete/prepare`, { method: 'POST', headers, body: JSON.stringify({ id }) });
+    const prepared = await prepare.json();
+    if (!prepare.ok) return prepare;
+    return fetch(`${h.api}/api/admin/user/delete`, { method: 'POST', headers, body: JSON.stringify({ id, confirmationToken: prepared.confirmationToken }) });
+  };
   h.files = uid => { try { return fs.readdirSync(path.join(h.uploads, uid)).filter(n => !n.startsWith('.')).sort(); } catch { return []; } };
   h.tmp = uid => { try { return fs.readdirSync(path.join(h.uploads, uid, '.tmp')); } catch { return []; } };
   h.stackFrames = () => h.log.split('\n').filter(l => /^\s+at /.test(l)).length;
@@ -406,7 +413,7 @@ test('folders are 0700 and files 0600, and an admin deleting the profile removes
   assert.equal(mode(path.join(h.uploads, U1, `${M.sha(a)}.jpg`)), 0o600);
   assert.equal(mode(path.join(h.uploads, U1, '.gc.json')), 0o600);
 
-  const del = await fetch(`${h.api}/api/admin/user/delete`, { method: 'POST', headers: { Cookie: h.adminCookie, Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: U1 }) });
+  const del = await h.deleteAdmin(U1);
   assert.equal(del.status, 200);
   assert.equal(fs.existsSync(path.join(h.uploads, U1)), false);
   assert.equal(fs.existsSync(path.join(h.uploads, U2)), true, 'nobody else is touched');

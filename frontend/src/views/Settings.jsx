@@ -126,6 +126,8 @@ import { AvatarFace, AvatarSection } from '../components/Avatar.jsx'
 import { useOfflineBuild } from '../lib/use-offline-build.js'
 import { offlineBuild } from '../lib/build-caps.js'
 import NetworkLogPage, { NetworkLogRow } from './NetworkLog.jsx'
+import ContactsSettings from './ContactsSettings.jsx'
+import SubscriptionSettings from './SubscriptionSettings.jsx'
 import ReminderSounds from '../components/ReminderSounds.jsx'
 import DisplayRows from '../components/DisplayRows.jsx'
 
@@ -601,6 +603,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     integrations: () => <IntegrationsPage android={android} ios={ios} />,
     'api-tokens': () => <ApiTokensPage />,
     trainer: () => <MyTrainerPage />,
+    contacts: () => <ContactsSettings />,
+    subscription: () => <SubscriptionSettings />,
     // The phone's health store (#200, #544): its switches, moved here from Data & backup in 1.4.4.
     'apple-health': () => <HealthPage key="apple-health" S={S} toast={toast} android={false} />,
     'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android />,
@@ -1435,6 +1439,14 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
           <KeptChangesRows />
         </>}
+      </Section>}
+      {user && !DEMO && !offline && <Section title={t('Account')}>
+        <Row icon={PAGES.contacts.icon} iconTint={PAGES.contacts.tint} title={t(PAGES.contacts.title)}
+          subtitle={t('Verify your contact details and choose transactional notification preferences.')}
+          accessory="chevron" onClick={() => nav('/settings/contacts')} />
+        <Row icon={PAGES.subscription.icon} iconTint={PAGES.subscription.tint} title={t(PAGES.subscription.title)}
+          subtitle={t('Check trial eligibility, current access and plan information.')}
+          accessory="chevron" onClick={() => nav('/settings/subscription')} />
       </Section>}
       {/* Signed in or paired: the account can be deleted from here (App Store rule 5.1.1(v)). A
           phone in local-only mode has no account; "Reset everything" in Data & backup wipes it. */}

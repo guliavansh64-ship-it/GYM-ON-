@@ -63,6 +63,13 @@ import { libraryConfig, publicLibraryConfig } from './library/config.js';
 import { createLibraryStore } from './library/store.js';
 import { libraryRoutes } from './library/routes.js';
 import { currentConsent } from './consent.js';
+import { createNotificationSystem } from './notifications/index.js';
+import { notificationRoutes } from './notifications/routes.js';
+import { ContactVerificationService, contactRoutes } from './notifications/contact-routes.js';
+import { SubscriptionSystem } from './subscriptions/core.js';
+import { subscriptionRoutes } from './subscriptions/routes.js';
+import { buildAdminAnalytics } from './admin/analytics.js';
+import { createAdminDeletionGuard } from './admin/deletion-guard.js';
 import { oidcConfig } from './oidc/config.js';
 import { createProvider } from './oidc/provider.js';
 import { oidcRoutes } from './oidc/routes.js';
@@ -185,6 +192,9 @@ db.creds = db.creds || [];
 db.subs = db.subs || [];
 db.invites = db.invites || [];
 db.deviceLinks = db.deviceLinks || [];   // unused one-time device links, hashed (device-link.js)
+// Product subscriptions/payments are separate from `db.subs`, which is exclusively Web Push.
+db.productSubscriptions = Array.isArray(db.productSubscriptions) ? db.productSubscriptions : [];
+db.productPayments = Array.isArray(db.productPayments) ? db.productPayments : [];
 const isAdmin = user => !!user && user.isStandaloneAdmin === true;
 const isOwner = user => isAdmin(user);
 // Studios, roles and grants (org.json), each member's sharing log (share/<uid>.json), and the one
@@ -197,6 +207,7 @@ const perms = createPermissions({
 });
 const budgets = createBudgets();
 const codeGuard = createCodeGuard();
+const adminDeletionGuard = createAdminDeletionGuard({ dataDir: DATA, maxBackups: process.env.ADMIN_DELETE_BACKUPS_MAX });
 // 0600: db.json holds passkey credential material. It used to be covered by a blanket 0700 on
 // the whole directory; now that the directory stays traversable, the file carries its own mode.
 // Once the new version is on disk, a second copy of it goes to db.json.bak, the same durable
@@ -212,6 +223,26 @@ function saveDb() {
 // Flushed before and after the rename (durable.js): a host reset must not bring back the file
 // the client was told had been replaced.
 function atomicWrite(file, content, mode) { durableWrite(file, content, mode); }
+
+// Notification service credentials and delivery state are kept outside db.json. Provider API keys
+// are sealed with a key derived from DATA_DIR/secret; the product subscription records below are
+// distinct from Web Push subscriptions in db.subs.
+const subscriptionDefaultsMissing = !Array.isArray(db.productPlans) || !db.productConfig || typeof db.productConfig !== 'object' || Array.isArray(db.productConfig);
+const notificationSystem = createNotificationSystem({
+  dataDir: DATA, secret: SECRET,
+  users: () => db.users,
+  subscriptions: () => db.productSubscriptions,
+  saveDb,
+});
+const subscriptionSystem = new SubscriptionSystem({
+  db, saveDb, users: () => db.users, notifications: notificationSystem.manager,
+});
+if (subscriptionDefaultsMissing) saveDb();
+const contactVerification = new ContactVerificationService({
+  db, saveDb, secret: SECRET, config: notificationSystem.config,
+  deliveryLogger: notificationSystem.logger, notifications: notificationSystem.manager,
+});
+
 // How many earlier write ids a document keeps (`_wids`, see PUT /api/data): a device that last
 // synced more writes ago than this merges on its next pull instead of taking the server's copy.
 const WID_KEEP = 50;
@@ -1594,6 +1625,9 @@ function removeAccount(u) {
   db.users = db.users.filter(x => x.id !== u.id);
   db.creds = (db.creds || []).filter(c => c.userId !== u.id);
   db.subs = (db.subs || []).filter(x => x.userId !== u.id);
+  db.productSubscriptions = (db.productSubscriptions || []).filter(x => x.userId !== u.id);
+  db.productPayments = (db.productPayments || []).filter(x => x.userId !== u.id);
+  try { notificationSystem.logger.removeUser(u.id); } catch (e) { console.error('notifications: could not remove records of', u.id, e.message); }
   dropDeviceLinks(db, u.id);
   dropWatchLinks(db, u.id);
   dropWatchCodes(watchCodes, u.id);
@@ -2549,6 +2583,27 @@ function oauthRoutes() {
       res.writeHead(200, { 'Cache-Control': 'no-store' }); res.end();
     }
   };
+}
+
+function refuseAdminUserDeletion(req, res, admin, target) {
+  if (target.id === admin.id) {
+    json(res, 400, { error: 'you cannot delete your own account', code: 'self' });
+    return true;
+  }
+  if (isAdmin(target) && db.users.filter(isAdmin).length <= 1) {
+    json(res, 400, { error: 'cannot delete the last admin', code: 'last-admin' });
+    return true;
+  }
+  if (isOwner(target)) {
+    json(res, 400, { error: 'the owner cannot be deleted; hand the role to another admin first', code: 'owner' });
+    return true;
+  }
+  if (isAdmin(target) && !isOwner(admin)) {
+    audit(req, 'admin.denied', { ok: false, user: admin, target });
+    json(res, 403, { error: 'only the owner can delete an admin', code: 'owner-required' });
+    return true;
+  }
+  return false;
 }
 
 const routes = {
@@ -3588,6 +3643,36 @@ const routes = {
     json(res, 200, { admin: adminAuth.publicAdmin() });
   },
 
+  'GET /api/admin/analytics': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const query = new URL(req.url, 'http://x').searchParams;
+    const rawDays = query.get('days');
+    const days = rawDays === null ? 30 : Number(rawDays);
+    if (!Number.isInteger(days) || ![7, 30, 90].includes(days)) {
+      return json(res, 400, { error: 'days must be 7, 30 or 90', code: 'invalid-range' });
+    }
+    const wait = budgets.take('admin.analytics', admin.id);
+    if (wait) return json(res, 429, { error: 'slow down a little', code: 'rate-limited', retryAfter: wait }, { 'Retry-After': String(wait) });
+    const now = Date.now();
+    const from = Math.floor(now / 86400000) * 86400000 - (days - 1) * 86400000;
+    const report = buildAdminAnalytics({
+      users: db.users,
+      readState: readStateCached,
+      lastSyncOf,
+      subscriptions: db.productSubscriptions,
+      payments: db.productPayments,
+      notificationSummary: notificationSystem.logger.summary({ from, to: now }),
+      liveTrainingSessions: db.users.reduce((n, user) => n + (livePresence(user.id) ? 1 : 0), 0),
+      storageWritable: dataWritable(),
+      auditLoggingEnabled: AUDIT_ON,
+      dataViewEnabled: ADMIN_DATA_VIEW,
+      now,
+      days,
+    });
+    audit(req, 'admin.analytics.view', { user: admin, msg: `range:${days}d` });
+    json(res, 200, report);
+  },
+
   /* ---------- admin dashboard ---------- */
   // One row per user, cheap enough for a personal instance (stateSummary reads a file only when it
   // changed). Operational numbers only: how much is there, when it last synced, whether pushes
@@ -3704,26 +3789,61 @@ const routes = {
     json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
   },
 
-  // Disable locks an account out; this removes it. The one destructive action in the app, so the
-  // client asks twice and this end refuses the two cases that cannot be undone from the UI
-  // afterwards: an admin deleting themselves, and the last admin standing (issue #107).
-  // The invite code that let them in stays burned — it was used, and freeing it would quietly
-  // widen an invite-only instance. `GET /api/admin/user` is the export: the dashboard offers it
-  // before the confirm, so the training history can be kept if anyone wants it.
+  // Deletion is a two-step server operation, not only two client confirmation sheets. The first
+  // endpoint writes a private full DATA_DIR snapshot; only then does it mint a short-lived token
+  // bound to this admin and target. The final endpoint consumes that token once and rechecks the
+  // target's permissions. A failed snapshot or a missing, expired, mismatched or reused token
+  // leaves the account untouched. The local snapshot is a recovery aid, not an off-site backup.
+  'POST /api/admin/user/delete/prepare': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'no such user' });
+    if (refuseAdminUserDeletion(req, res, admin, u)) return;
+    const wait = budgets.take('admin.delete.prepare', admin.id);
+    if (wait) return json(res, 429, { error: 'slow down a little', code: 'rate-limited', retryAfter: wait }, { 'Retry-After': String(wait) });
+    try {
+      const prepared = await adminDeletionGuard.prepare({ adminId: admin.id, targetId: u.id, targetName: u.name });
+      audit(req, 'admin.user.delete.prepare', { user: admin, target: u, msg: prepared.backupId });
+      json(res, 200, {
+        ok: true,
+        backupId: prepared.backupId,
+        backupCreatedAt: prepared.createdAt,
+        confirmationToken: prepared.confirmationToken,
+        expiresAt: prepared.expiresAt,
+      });
+    } catch (error) {
+      audit(req, 'admin.user.delete.prepare', { ok: false, user: admin, target: u, msg: error.code || 'backup-failed' });
+      json(res, error.status || 503, {
+        error: error.message || 'The required pre-delete data backup could not be created. Nothing was deleted.',
+        code: error.code || 'backup-failed',
+      });
+    }
+  },
+
   'POST /api/admin/user/delete': async (req, res) => {
     const admin = requireAdmin(req, res); if (!admin) return;
     const body = await readBody(req);
     const u = db.users.find(x => x.id === body.id);
     if (!u) return json(res, 404, { error: 'no such user' });
-    if (u.id === admin.id) return json(res, 400, { error: 'you cannot delete your own account' });
-    if (isAdmin(u) && db.users.filter(isAdmin).length <= 1) return json(res, 400, { error: 'cannot delete the last admin' });
-    if (isOwner(u)) return json(res, 400, { error: 'the owner cannot be deleted; hand the role to another admin first' });
-    if (isAdmin(u) && !isOwner(admin)) { audit(req, 'admin.denied', { ok: false, user: admin, target: u }); return json(res, 403, { error: 'only the owner can delete an admin' }); }
+    if (refuseAdminUserDeletion(req, res, admin, u)) return;
+    const confirmation = adminDeletionGuard.consume({
+      adminId: admin.id,
+      targetId: u.id,
+      confirmationToken: body.confirmationToken,
+    });
+    if (!confirmation) {
+      audit(req, 'admin.user.delete.refused', { ok: false, user: admin, target: u, msg: 'confirmation-required' });
+      return json(res, 428, {
+        error: 'A fresh pre-delete backup and confirmation token are required. Prepare deletion again; tokens are one-use and expire after five minutes.',
+        code: 'deletion-confirmation-required',
+      });
+    }
     const name = u.name;
     removeAccount(u);
-    // Logged with the name, because the id is about to mean nothing to anyone reading this back.
-    audit(req, 'admin.user.delete', { user: admin, msg: name });
-    json(res, 200, { ok: true, id: u.id });
+    // Logged with the name and the recovery snapshot id, because the account id stops meaning anything.
+    audit(req, 'admin.user.delete', { user: admin, msg: `${name} (backup ${confirmation.backupId})` });
+    json(res, 200, { ok: true, id: u.id, backupId: confirmation.backupId });
   },
 
   'POST /api/admin/user/role': async (req, res) => {
@@ -3821,6 +3941,11 @@ const routes = {
   // list (GET) or 404 "off", so the routes exist on every server and the app can tell.
   ...integrationRoutes({ json, readBody, readSession, hub: integrations, audit, origin: ORIGIN }),
 
+  /* ---------- product subscriptions and transactional notifications ---------- */
+  ...subscriptionRoutes({ json, readBody, readSession, requireAdmin, subscriptions: subscriptionSystem, audit }),
+  ...contactRoutes({ json, readBody, readSession, contactService: contactVerification, audit }),
+  ...notificationRoutes({ json, readBody, requireAdmin, system: notificationSystem, audit }),
+
   /* ---------- trainers, gym leads, studios ---------- */
   // trainers/routes.js. Every decision about another profile is permissions.js; with TRAINERS
   // off the routes answer 404 'trainers-off'.
@@ -3858,6 +3983,7 @@ coachJobs.setProposalHook((uid, pending) => {
   });
 });
 integrations.start();
+notificationSystem.start();
 startCadence({ users: () => db.users.filter(u => !u.disabled), userNow, skip: uid => !stateSummary(uid)?.consent });
 startWarmup();
 

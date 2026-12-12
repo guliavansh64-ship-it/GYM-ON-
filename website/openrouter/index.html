@@ -6,11 +6,10 @@
 <title>Back to GymOn</title>
 <meta name="description" content="The way back into the GymOn app after signing in with OpenRouter.">
 <meta name="theme-color" content="#000000">
-<!-- The phone app's "Sign in with OpenRouter" (frontend/src/lib/openrouter-signin.js) sends
-     OpenRouter here as its callback, because OpenRouter returns to a web address. This page hands
-     the one-time code and the state on to gymon://openrouter, which the app's browser session
-     catches. The code is useless without the verifier that only the app holds, and nothing here
-     stores or sends it anywhere. -->
+<!-- Optional callback bridge for the phone app's "Sign in with OpenRouter". If
+     api/coach/core/openrouter-oauth.js enables PHONE_CALLBACK, this page hands the one-time code
+     and state to gymon://openrouter. PHONE_CALLBACK is currently empty, so the current phone flow
+     uses OpenRouter's code-to-paste mode instead. Nothing here stores or sends the code anywhere. -->
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico" sizes="48x48">

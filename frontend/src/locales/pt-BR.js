@@ -59,7 +59,7 @@ export const PT_BR_OVERRIDES = {
   "Open GymOn on the watch once.": "Abra o GymOn no relógio uma vez.",
   "Open GymOn on the watch, or bring it closer.": "Abra o GymOn no relógio ou aproxime-o.",
   "Update GymOn on the watch.": "Atualize o GymOn no relógio.",
-  "This version can’t reach a watch. Get GymOn from Google Play or opengym.ch.": "Esta versão não alcança nenhum relógio. Baixe o GymOn no Google Play ou em opengym.ch.",
+  "This version can’t reach a watch. Get GymOn from Google Play or gymon.toolsnetwork.online.": "Esta versão não alcança nenhum relógio. Baixe o GymOn no Google Play ou em gymon.toolsnetwork.online.",
   "Pair your watch in its own app, like Galaxy Wearable.": "Pareie seu relógio no app dele, como o Galaxy Wearable.",
   "On the watch, install GymOn from the Play Store.": "No relógio, instale o GymOn pela Play Store.",
   "Install the Wear OS APK of this release. The Play Store one won’t pair.": "Instale o APK Wear OS desta versão. O da Play Store não vai parear.",
@@ -3366,7 +3366,7 @@ export const PT_BR_OVERRIDES = {
   "Paired watches": "Relógios pareados",
   "Couldn’t reach your server. Try again in a moment.": "Não foi possível acessar seu servidor. Tente de novo daqui a pouco.",
   // --- the F-Droid build ---
-  "Wear OS watches talk to the phone through Google Play services, which F-Droid apps leave out. The APK from opengym.ch and the Google Play app have the watch link.": "Os relógios Wear OS falam com o celular através dos serviços do Google Play, que os aplicativos do F-Droid deixam de fora. O APK de opengym.ch e o aplicativo do Google Play têm a conexão com o relógio.",
+  "Wear OS watches talk to the phone through Google Play services, which F-Droid apps leave out. The APK from gymon.toolsnetwork.online and the Google Play app have the watch link.": "Os relógios Wear OS falam com o celular através dos serviços do Google Play, que os aplicativos do F-Droid deixam de fora. O APK de gymon.toolsnetwork.online e o aplicativo do Google Play têm a conexão com o relógio.",
   // --- Settings → Modules (1.4.4) ---
   "Beginner to Elite for your main lifts, measured against your body weight.": "De Iniciante a Elite nos seus exercícios principais, medido em relação ao seu peso corporal.",
   "Change it anytime in Settings → Modules.": "Mude quando quiser em Configurações → Módulos.",
@@ -4276,7 +4276,7 @@ export const PT_BR_OVERRIDES = {
   'You have v{0}': 'Você está na v{0}',
   'You have the latest version.': 'Você está na versão mais recente.',
   'Get the Android app': 'Baixar o app Android',
-  'Download the APK from opengym.ch': 'Baixe o APK em opengym.ch',
+  'Download the APK from gymon.toolsnetwork.online': 'Baixe o APK em gymon.toolsnetwork.online',
   'The web app updates together with your server. The Android app installs its own updates from here.': 'O app web é atualizado junto com o seu servidor. O app Android instala as próprias atualizações por aqui.',
   'Checksum not available, so not installing': 'Checksum indisponível, por isso não instalamos',
   'Back online and synced with the server.': 'Online de novo e sincronizado com o servidor.',
@@ -4521,4 +4521,11 @@ export const PT_BR_OVERRIDES = {
   "Thank you for training with GymOn this year. Every set logged and routine shared is what keeps this app going.": "Obrigado por treinar com o GymOn este ano. Cada série registrada e rotina compartilhada é o que mantém este app funcionando.",
 }
 
-export default { ...pt, ...PT_BR_OVERRIDES }
+export default { ...pt, ...PT_BR_OVERRIDES,
+  "Contacts & notifications": "Contatos e notificações",
+  "Subscription": "Assinatura",
+  "SMS notices": "Avisos por SMS",
+  "WhatsApp notices": "Avisos pelo WhatsApp",
+  "Email notices": "Avisos por e-mail",
+  "Promotional messages": "Mensagens promocionais",
+}
