@@ -1,8 +1,8 @@
 {
   "name": "opengym-zepp",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "private": true,
-  "description": "openGym for Zepp OS (Amazfit) watches",
+  "description": "GymOn for Zepp OS (Amazfit) watches",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {

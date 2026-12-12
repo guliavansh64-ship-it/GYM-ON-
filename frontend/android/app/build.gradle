@@ -7,7 +7,7 @@ android {
         buildConfig = true
     }
     defaultConfig {
-        applicationId "ch.duartesantos.opengym"
+        applicationId "com.gymon.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 57
@@ -65,7 +65,7 @@ android {
     // or ML Kit (see the F-Droid block below the dependencies), no updater (F-Droid updates it),
     // the repository's 180 px animations only. Same applicationId and versionCode as the APK;
     // F-Droid signs it with its own key unless its build matches ours (docs/APP_STORES.md).
-    // "offline" is openGym Offline: the F-Droid build with the INTERNET permission taken out
+    // "offline" is GymOn Offline: the F-Droid build with the INTERNET permission taken out
     // (src/offline/AndroidManifest.xml), so the phone itself guarantees it never talks to anyone.
     // Its own applicationId and name, so it sits next to the normal app; the page hides everything
     // that needs a network (lib/build-caps.js: sync, the Coach, YouTube, webhooks, WebDAV...).
@@ -85,12 +85,18 @@ android {
         }
         fdroid {
             dimension = "channel"
+            // Keep the existing F-Droid package/listing able to update in place. The rebranded
+            // Play and sideload builds use com.gymon.app; F-Droid retains its established id.
+            applicationId "ch.duartesantos.opengym"
             buildConfigField "String", "CHANNEL", '"fdroid"'
             // The gym reminder needs no Play services (the platform's proximity alerts).
             buildConfigField "boolean", "BACKGROUND_LOCATION", "true"
         }
         offline {
             dimension = "channel"
+            // Like F-Droid, keep the established standalone package so existing offline installs
+            // can update without crossing the new main-app id boundary.
+            applicationId "ch.duartesantos.opengym"
             applicationIdSuffix ".offline"
             buildConfigField "String", "CHANNEL", '"offline"'
             buildConfigField "boolean", "BACKGROUND_LOCATION", "true"
@@ -105,7 +111,7 @@ android {
     sourceSets {
         sideload.java.srcDirs += ['src/gms/java', 'src/ciq/java']
         play.java.srcDirs += ['src/gms/java', 'src/ciq/java']
-        // openGym Offline answers "no watch, no Garmin, no packs, no updater" like F-Droid.
+        // GymOn Offline answers "no watch, no Garmin, no packs, no updater" like F-Droid.
         offline.java.srcDirs += ['src/fdroid/java']
     }
     // Plan B for Google Play's background-location review (docs/APP_STORES.md): with

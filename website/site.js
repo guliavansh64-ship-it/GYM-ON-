@@ -266,7 +266,7 @@ function panel({ opener, panelEl, flag, closeBtn }) {
     slot.dataset.mounted = '1'
     const f = document.createElement('iframe')
     f.src = slot.dataset.demo
-    f.title = 'openGym live demo'
+    f.title = 'GymOn live demo'
     f.loading = 'lazy'
     f.style.cssText = 'width:100%;height:100%;border:0;display:block;border-radius:34px;background:#000'
     slot.appendChild(f)

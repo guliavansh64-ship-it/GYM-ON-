@@ -85,15 +85,17 @@ const API_ASSET = { Accept: 'application/octet-stream' }
 
 /**
  * Since v1.4.2 a release carries three sideloaded APKs, the same app with different animations
- * built in: Standard (180 px, openGym-<v>.apk), Plus (240 px, openGym-Plus-<v>.apk) and HD
- * (360 px, openGym-HD-<v>.apk). Each installed APK only ever updates to its own kind, so a phone
+ * built in: Standard (180 px, GymOn-<v>.apk), Plus (240 px, GymOn-Plus-<v>.apk) and HD
+ * (360 px, GymOn-HD-<v>.apk). Earlier releases used the openGym- prefix; selection is deliberately
+ * prefix-agnostic so installed builds can update across the rename. Each APK updates to its own kind, so a phone
  * that picked HD keeps HD, and nobody is handed a download twice the size they never asked for.
  * The build says which kind it is (lib/apk-variant.js).
  * The checksum is the one named after the chosen APK, never just the first .sha256 in the list.
  * A release without an APK of this kind: no direct download (the update row then opens the
  * releases page), rather than quietly swapping it for another kind.
  * Phones from before v1.4.2 take the first .apk of the list, and GitHub sorts assets by name:
- * "openGym-1…" comes before "openGym-HD-…" and "openGym-Plus-…", so they land on Standard.
+ * "GymOn-1…" comes before "GymOn-HD-…" and "GymOn-Plus-…", so they land on Standard.
+ * The old openGym-<v> Standard filename sorts first in previous releases too.
  */
 export { APK_VARIANTS, APK_VARIANT }
 const tagged = (name, tag) => new RegExp(`(^|[-_.])${tag}([-_.]|$)`, 'i').test(name)

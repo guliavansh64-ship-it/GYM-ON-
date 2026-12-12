@@ -38,10 +38,10 @@ AppWidget({
       const today = s.ready && s.ready.today
       line = !s.synced ? t('open_phone_once') : today ? t('today') + ': ' + (today.name || t('workout')) : t('rest_day')
     }
-    const lime = s.workout || (s.streak && s.streak.thisWeekDone)
+    const active = s.workout || (s.streak && s.streak.thisWeekDone)
     const left = margin + pad
     const numW = Math.round(w * 0.34)
-    ui.createWidget(ui.widget.TEXT, { x: left, y: pad, w: numW, h: Math.round(h * 0.5), text: big, text_size: Math.round(h * 0.36), color: lime ? C.lime : C.text, align_h: ui.align.LEFT, align_v: ui.align.CENTER_V, text_style: ui.text_style.NONE })
+    ui.createWidget(ui.widget.TEXT, { x: left, y: pad, w: numW, h: Math.round(h * 0.5), text: big, text_size: Math.round(h * 0.36), color: active ? C.accent : C.text, align_h: ui.align.LEFT, align_v: ui.align.CENTER_V, text_style: ui.text_style.NONE })
     ui.createWidget(ui.widget.TEXT, { x: left, y: Math.round(h * 0.58), w: numW, h: Math.round(h * 0.26), text: small, text_size: Math.round(h * 0.13), color: C.quiet, align_h: ui.align.LEFT, align_v: ui.align.CENTER_V, text_style: ui.text_style.ELLIPSIS })
     const tx = left + numW + pad
     ui.createWidget(ui.widget.TEXT, { x: tx, y: pad, w: margin + w - pad - tx, h: h - pad * 2, text: line, text_size: Math.round(h * 0.15), color: C.text, align_h: ui.align.LEFT, align_v: ui.align.CENTER_V, text_style: ui.text_style.WRAP })

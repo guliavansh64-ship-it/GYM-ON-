@@ -1,6 +1,6 @@
 # TypeScript, step by step
 
-openGym is moving from JavaScript to TypeScript one file at a time, while it keeps shipping. There
+GymOn is moving from JavaScript to TypeScript one file at a time, while it keeps shipping. There
 is no big rewrite and no freeze: JavaScript and TypeScript live side by side until the last file
 has moved. Started in 1.4.6.
 

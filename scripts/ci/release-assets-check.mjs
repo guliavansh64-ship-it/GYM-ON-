@@ -22,9 +22,13 @@ const kindOf = (name) => (/(^|[-_.])hd([-_.]|$)/i.test(name) ? 'hd' : /(^|[-_.])
 // The kinds a phone can be on that update themselves (frontend/src/lib/update.js, pickApk). The
 // other APKs (Offline, FDroid, Wear) are not picked by the updater's Standard rule.
 export const OTHER = /(^|[-_.])(offline|fdroid|wear|wearos)([-_.]|$)/i
-// Files renamed on purpose: a release with the new name is not missing the old one. The Wear OS APK
-// says it is for the watch only since 1.4.6 (#1359: installed on a phone it replaced the phone app).
-const RENAMED = [[/^openGym-Wear-(.+)\.apk(\.sha256)?$/, 'openGym-WearOS-watch-only-$1.apk$2']]
+// Files renamed on purpose: a release with the new name is not missing the old one. The product
+// prefix changed from openGym- to GymOn-. The Wear OS sideload APK also became explicitly watch-only
+// in 1.4.6 (#1359: installing it on a phone used to replace the phone app).
+const RENAMED = [
+  [/^openGym-Wear-(.+)\.apk(\.sha256)?$/, 'GymOn-WearOS-watch-only-$1.apk$2'],
+  [/^openGym-(.+)$/, 'GymOn-$1'],
+]
 const renamed = (name) => RENAMED.reduce((n, [from, to]) => n.replace(from, to), name)
 
 /**

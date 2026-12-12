@@ -5803,7 +5803,7 @@ export default {
   "White": "أبيض",
   "Your own code for this set": "رمزك الخاص لهذه المجموعة",
   "GymOn dark": "GymOn الداكن",
-  "GymOn green": "GymOn الأخضر",
+  "GymOn orange": "GymOn برتقالي",
   // --- sub-connect-146: Use your subscription (Claude, ChatGPT, Gemini connectors) ---
   "A model on your network": "نموذج على شبكتك",
   "A paid ChatGPT plan, on the web. Business and Enterprise workspaces decide whether members may add their own.": "خطة ChatGPT مدفوعة، على الويب. في مساحات عمل Business وEnterprise، المساحة هي التي تقرر إن كان يحق للأعضاء إضافة موصِّلات خاصة بهم.",

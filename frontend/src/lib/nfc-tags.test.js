@@ -36,12 +36,14 @@ describe('tagUrl / parseTagUrl', () => {
     expect(tagUrl({ kind: 'checkin', card: 'a b' })).toBe('gymon://nfc?do=checkin')
   })
 
-  it('reads the gymon:// forms', () => {
+  it('reads current gymon:// stickers and legacy opengym:// stickers', () => {
     expect(parseTagUrl('gymon://nfc?do=start')).toEqual({ kind: 'checkin', start: true, card: null })
+    expect(parseTagUrl('opengym://nfc?do=start')).toEqual({ kind: 'checkin', start: true, card: null })
     expect(parseTagUrl('gymon://nfc?ex=0032')).toEqual({ kind: 'exercise', id: '0032' })
     expect(parseTagUrl('gymon://checkin')).toEqual({ kind: 'checkin', start: false, card: null })
     expect(parseTagUrl('gymon://checkin?start=1&card=c1')).toEqual({ kind: 'checkin', start: true, card: 'c1' })
     expect(parseTagUrl('gymon://start')).toEqual({ kind: 'checkin', start: true, card: null })
+    expect(parseTagUrl('opengym://start')).toEqual({ kind: 'checkin', start: true, card: null })
     expect(parseTagUrl('gymon://exercise/0025')).toEqual({ kind: 'exercise', id: '0025' })
     expect(parseTagUrl('GYMON://exercise/0025/')).toEqual({ kind: 'exercise', id: '0025' })
   })
@@ -52,7 +54,7 @@ describe('tagUrl / parseTagUrl', () => {
       'https://opengym.ch/privacy?do=start', 'https://opengym.ch/nfc?do=start', 'https://www.opengym.ch/nfc/?do=start',
       'https://opengym.ch/nfc.html?ex=0025', 'https://opengym.ch/nfc', 'https://opengym.ch/nfc?do=launch-missiles',
       'https://opengym.ch/nfc?ex=', 'https://opengym.ch/nfc?ex=%3Cscript%3E', 'gymon://exercise/', 'gymon://exercise/a/b',
-      'gymon://settings', 'gymon://checkin/extra', 'opengym://nfc?do=start', 'opengym://start',
+      'gymon://settings', 'gymon://checkin/extra',
       'javascript:alert(1)', 'tel:123', 'gymon://nfc?ex=' + 'x'.repeat(65),
       'gymon://nfc?ex=' + 'x'.repeat(600),
     ]) expect(parseTagUrl(raw), String(raw)).toBeNull()

@@ -263,6 +263,12 @@ test('phone app: exact return address, and the code is worth nothing without the
   const ok = await h.post('/api/oidc/app/redeem', { code: code2, verifier }, { headers: { Origin: 'https://localhost', 'Sec-Fetch-Site': 'cross-site' } });
   assert.equal(ok.status, 200);
   assert.equal(ok.cookie, null);
+  // Keep the exact old return address allowed so an already-installed OpenGym release can finish
+  // its sign-in after the GymOn scheme becomes the one new builds request.
+  const legacy = await roundTrip(h, { query: q('opengym://oidc') });
+  assert.equal(legacy.status, 302);
+  const legacyBack = new URL(legacy.location);
+  assert.equal(legacyBack.protocol + '//' + legacyBack.host, 'opengym://oidc');
   const me = await fetch(h.api + '/api/me', { headers: { Authorization: 'Bearer ' + ok.body.token } });
   assert.equal((await me.json()).user.name, 'Ana');
 });

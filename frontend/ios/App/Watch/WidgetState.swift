@@ -72,11 +72,11 @@ extension WidgetState {
     }
 }
 
-/// openGym's mark (assets/logo/opengym-mark.svg): five plain rectangles on a 352 x 174 grid, square
-/// corners. One shape, so it takes the watch face's tint and stays sharp at every complication size.
-struct OpenGymLogo: Shape {
-    /// The brand green (#A3E635): the logo's colour wherever it is not tinted by the face.
-    static let green = Color(red: 163 / 255, green: 230 / 255, blue: 53 / 255)
+/// The compact GymOn dumbbell mark: five plain rectangles on a 352 x 174 grid, square corners.
+/// One shape, so it takes the watch face's tint and stays sharp at every complication size.
+struct GymOnMark: Shape {
+    /// Brand orange (#FF7A1A), distinct from the workout UI's user-selectable lime accent.
+    static let orange = Color(red: 255 / 255, green: 122 / 255, blue: 26 / 255)
 
     func path(in rect: CGRect) -> Path {
         let boxes: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [

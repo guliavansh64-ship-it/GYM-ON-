@@ -2,15 +2,15 @@
   "configVersion": "v3",
   "app": {
     "appId": 9990145,
-    "appName": "openGym",
+    "appName": "GymOn",
     "appType": "app",
     "version": {
-      "code": 10405,
-      "name": "1.4.5"
+      "code": 10406,
+      "name": "1.4.6"
     },
     "icon": "icon.png",
-    "vender": "openGym",
-    "description": "openGym on your wrist: start a routine, log sets with the crown, rest with a ring. Pairs with your own openGym server."
+    "vender": "GymOn",
+    "description": "GymOn on your wrist: start a routine, log sets with the crown, rest with a ring. Pairs with your own GymOn server."
   },
   "permissions": [
     "data:os.device.info",
@@ -38,7 +38,7 @@
             {
               "path": "app-widget/index",
               "icon": "icon.png",
-              "name": "openGym",
+              "name": "GymOn",
               "runtime": {
                 "type": "js"
               }
@@ -66,64 +66,64 @@
   },
   "i18n": {
     "en-US": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "de-DE": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "fr-FR": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "es-ES": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "it-IT": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "pt-PT": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "pt-BR": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "pl-PL": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "hu-HU": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "tr-TR": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "ru-RU": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "uk-UA": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "ar-EG": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "hi-IN": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "bn-BD": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "th-TH": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "ko-KR": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "sv-SE": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "zh-CN": {
-      "appName": "openGym"
+      "appName": "GymOn"
     },
     "zh-TW": {
-      "appName": "openGym"
+      "appName": "GymOn"
     }
   },
   "defaultLanguage": "en-US"

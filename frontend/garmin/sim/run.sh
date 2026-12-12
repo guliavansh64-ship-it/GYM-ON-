@@ -299,22 +299,22 @@ tour_small() {
 # Venu Sq 2: touch and its two buttons (START top, BACK bottom).
 tour_touch() {
   read -r sx sy w h shape < <(geo "$dev" screen)
-  tapcolor "$dev" a3e635 lower;             snap countdown
+  tapcolor "$dev" ff7a1a lower;             snap countdown
   sleep 1.25;                               snap go
   sleep 1.6;                                snap set
   swipe "$dev" down;                        snap set-up
-  tapcolor "$dev" a3e635 lower;             snap rest
+  tapcolor "$dev" ff7a1a lower;             snap rest
   tap "$dev" $((w * 42 / 100)) $((h * 74 / 100)); snap rest-rated   # the chip "1"
   swipe "$dev" left;                        snap metrics
   swipe "$dev" left;                        snap overview
   key "$dev" esc;                           snap rest-again       # BACK (or swipe right): the set page
   key "$dev" esc;                           snap set-2            # BACK on the rest skips it
   tap "$dev" $((w * 22 / 100)) $((h * 83 / 100)); snap fix        # ‹ beside Done
-  tapcolor "$dev" a3e635 lower;             snap fix-saved
-  key "$dev" esc; tapcolor "$dev" a3e635 lower; key "$dev" esc; snap superset
-  tapcolor "$dev" a3e635 lower;             snap long-name
+  tapcolor "$dev" ff7a1a lower;             snap fix-saved
+  key "$dev" esc; tapcolor "$dev" ff7a1a lower; key "$dev" esc; snap superset
+  tapcolor "$dev" ff7a1a lower;             snap long-name
   swipe "$dev" left; swipe "$dev" left;     snap overview-2
-  read -r x y < <(spot "$dev" a3e635 lower); holdtap "$dev" "$x" "$y"; snap summary
+  read -r x y < <(spot "$dev" ff7a1a lower); holdtap "$dev" "$x" "$y"; snap summary
 }
 
 # long <dev> [sets]: a watch-only workout of 40 sets (phone away, every event stays in the outbox),

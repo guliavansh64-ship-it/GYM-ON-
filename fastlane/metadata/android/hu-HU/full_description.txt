@@ -1,4 +1,4 @@
-Az openGym edzésnapló olyanoktól, akik maguk is edzenek, olyanoknak, akik edzenek. Tervezd meg a hetedet, rögzíts minden sorozatot, és nézd meg, mit csináltál valójában. Fiók, hirdetés, előfizetés és követés nélkül.
+Az GymOn edzésnapló olyanoktól, akik maguk is edzenek, olyanoknak, akik edzenek. Tervezd meg a hetedet, rögzíts minden sorozatot, és nézd meg, mit csináltál valójában. Fiók, hirdetés, előfizetés és követés nélkül.
 
 TERVEZÉS
 • Több mint 5600 gyakorlat animált bemutatóval, 19 nyelven
@@ -19,15 +19,15 @@ KÖVETÉS
 • Szerkessz bármilyen korábbi edzést, vagy pótolj egyet, amit papíron vezettél
 
 A TIED
-• Minden a telefonodon marad. Szinkron kell? Csatlakoztasd a saját openGym szervered.
+• Minden a telefonodon marad. Szinkron kell? Csatlakoztasd a saját GymOn szervered.
 • Importálás Strongból, Hevyből és FitNotesból, exportálás bármikor
 • Opcionális MI-edző, ami összeállítja a heted, a saját API-kulcsoddal, és csak miután megkérdezett
 • Ingyenes és nyílt forrású (AGPL), nyíltan fejlesztve a közösséggel
 
 ANDROIDON
-• Edzőterem-emlékeztető: add meg a termeidet, és az openGym szól, amikor belépsz, akkor is, ha az app be van zárva. Ehhez a háttérben használja a helyadataidat, csak ha bekapcsolod, és a helyeid sosem hagyják el a telefont
+• Edzőterem-emlékeztető: add meg a termeidet, és az GymOn szól, amikor belépsz, akkor is, ha az app be van zárva. Ehhez a háttérben használja a helyadataidat, csak ha bekapcsolod, és a helyeid sosem hagyják el a telefont
 • Health Connect, ha szeretnéd: a kész edzések és mérések bekerülnek, a pulzus és a mérleg adatai visszajönnek
 • Kezdőképernyő-widget a mai tervvel, és NFC-matricák, amelyek a rack mellett nyitják meg az appot
 • Ebben az F-Droid-változatban a szokásos 180 px-es animációk vannak, Wear OS-kapcsolat nincs, mert az a Google Play-szolgáltatásokat igényli
 
-A gyakorlatok animációi © Gym visual (gymvisual.com), az openGym számára licencelve.
+A gyakorlatok animációi © Gym visual (gymvisual.com), az GymOn számára licencelve.

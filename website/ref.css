@@ -4,7 +4,7 @@
    shared Contents button opens the same list as a drawer (.side in styles.css).
    Loaded after styles.css; the home page does not load it. */
 .ref {
-  --r-ink: #0c0e12; --r-surf: #15181d; --r-surf-2: #1d2128; --r-text: #e7e9ee; --r-text-2: #b4b9c3; --r-muted: #8b919c; --r-green: #a3e635;
+  --r-ink: #0c0e12; --r-surf: #15181d; --r-surf-2: #1d2128; --r-text: #e7e9ee; --r-text-2: #b4b9c3; --r-muted: #8b919c; --r-green: #ff7a1a;
   --r-e: cubic-bezier(.16, 1, .3, 1);
   display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 72px); align-items: start;
   padding-top: clamp(40px, 6vw, 72px); padding-bottom: 72px;
@@ -16,7 +16,7 @@
 .ref-toc-a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--r-text-2) !important; font-size: 14px; font-weight: 600; line-height: 1.35;
   text-decoration: none !important; transition: background .15s, color .15s; }
 .ref-toc-a:hover { color: var(--r-text) !important; }
-.ref-toc-a.is-on { color: var(--r-green) !important; }  /* the section being read: green text, nothing more */
+.ref-toc-a.is-on { color: var(--r-green) !important; }  /* the section being read: orange text, nothing more */
 .ref-toc-sub { font-weight: 400; padding-left: 22px; font-size: 13.5px; }
 /* long pages: a chapter's sections show while it is read (site.js adds .is-collapsing) */
 .ref-toc.is-collapsing .ref-toc-group:not(.is-open) .ref-toc-subs { display: none; }
@@ -50,7 +50,7 @@
 .ref-btn { display: inline-flex; align-items: baseline; gap: 9px; background: var(--r-green); color: var(--r-ink) !important; font-weight: 600; font-size: 16px;
   padding: 13px 22px; border-radius: 999px; text-decoration: none !important; transition: transform .15s var(--r-e), background .15s; } /* the site's .btn, as on home */
 .ref-btn small { font-weight: 500; font-size: 13px; opacity: .72; }
-.ref-btn:hover { background: #b8ee5e; } .ref-btn:active { transform: scale(.97); }
+.ref-btn:hover { background: #ff9959; } .ref-btn:active { transform: scale(.97); }
 .ref-btn-2 { background: var(--r-surf-2); color: var(--r-text) !important; } .ref-btn-2:hover { background: #262b33; }
 /* the in-page chip list the old layout had: the contents column does its job now */
 .ref-doc > .toc { display: none; }
@@ -60,7 +60,7 @@
 .ref-bp b { color: var(--r-text); }
 .ref-bp::before { content: ""; position: absolute; left: 3px; top: .38em; width: 8px; height: 1em; background: var(--r-green); }  /* a plate of the mark */
 .ref-small { font-size: 14px !important; color: var(--r-muted) !important; line-height: 1.55; }
-/* a note: a straight green line on the left, like a callout in Obsidian; square on the line's side */
+/* a note: a straight orange line on the left, like a callout in Obsidian; square on the line's side */
 .ref-callout, .ref-doc .note { margin: 18px 0; background: var(--r-surf); border: 0; border-left: 3px solid var(--r-green); border-radius: 0 10px 10px 0;
   padding: 14px 18px; font-size: 15.5px; line-height: 1.6; color: var(--r-text-2); }
 .ref-callout b, .ref-doc .note b { color: var(--r-text); }

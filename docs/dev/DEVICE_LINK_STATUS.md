@@ -94,7 +94,7 @@ it actively looks for each paired watch (status + a ping).
 |---|---|---|
 | **Live** | The watch answers now. | calm |
 | **Delayed** | It answered earlier in this workout, not right now (e.g. app asleep). Its sets arrive when it wakes. | calm |
-| **Not answering** | Paired, app installed, but no answer yet in this workout. Row: "Open openGym on your watch". | **warning** |
+| **Not answering** | Paired, app installed, but no answer yet in this workout. Row: "Open GymOn on your watch". | **warning** |
 | **Not found** | The phone sees no watch: not paired, app not installed, or Bluetooth off. Row says which, with the fix. | **warning** |
 | **Offline** | Was answering in this workout and has dropped out. "Last heard …" shows here. | **warning** |
 

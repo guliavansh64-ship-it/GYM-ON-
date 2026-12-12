@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Move from openGym to GymOn on Android</title>
+<meta name="description" content="Android treats GymOn's new package ID as a separate app. Export your openGym backup before installing GymOn, then import it safely.">
+<meta name="theme-color" content="#080b10">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://opengym.ch/android-migration.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/styles.css?v=34">
+<style>
+  .migration { max-width: 54rem; margin: 0 auto; padding: 6rem 1rem 4rem; }
+  .migration .eyebrow { color: #ff7a1a; }
+  .migration h1 span { color: #ff7a1a; }
+  .migration .warning { margin: 1.5rem 0 2rem; padding: 1.1rem 1.25rem; border: 1px solid rgba(255,122,26,.55); border-left: 4px solid #ff7a1a; border-radius: 12px; background: rgba(255,122,26,.08); }
+  .migration .warning p:last-child { margin-bottom: 0; }
+  .migration code { overflow-wrap: anywhere; }
+  .migration li { margin: .65rem 0; }
+  .migration .actions { margin: 1.5rem 0; }
+  .migration .small { color: var(--fg-2); font-size: .94rem; }
+</style>
+</head>
+<body class="topnav">
+<a class="skip" href="#main">Skip to content</a>
+<nav><div class="wrap nav-in">
+  <a class="brand" href="/" aria-label="GymOn"><img class="brand-mark" src="/icon-180.png" alt=""><span class="brand-word">Gym<span>On</span></span></a>
+  <div class="nav-quick"><a class="ql site" href="/">Home</a><a class="ql site" href="/docs.html#backup">Backups</a><a class="cta" href="/#download">Get GymOn</a></div>
+  <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="Menu"><span></span><span></span></button>
+</div></nav>
+<div class="navsheet" id="sitemenu" role="navigation" aria-label="Site" aria-hidden="true"><div class="nl-rows">
+  <a class="nl" href="/">Home</a><a class="nl" href="/docs.html#backup">Backups</a><a class="nl" href="/#download">Get GymOn</a>
+</div></div>
+<main id="main" class="wrap prose migration">
+  <p class="eyebrow">Android app migration</p>
+  <h1>Move your data<br>to <span>GymOn</span>.</h1>
+  <div class="warning" role="note">
+    <p><b>Important: GymOn installs as a separate Android app.</b></p>
+    <p>The new GymOn Standard, Plus, HD and Google Play builds use package ID <code>com.gymon.app</code>. The previous openGym Android app used <code>ch.duartesantos.opengym</code>. Android cannot update one package into the other or automatically copy their private app data. Keep openGym installed until you have imported and checked your backup in GymOn.</p>
+  </div>
+
+  <h2>1. Export from openGym first</h2>
+  <ol>
+    <li>Open the old app and go to <b>Settings → Data &amp; backup → Export backup (JSON)</b>.</li>
+    <li>If you added photos or videos to custom exercises, use <b>Export with photos &amp; videos (.zip)</b> as well.</li>
+    <li>Save the file somewhere outside the old app—such as your Downloads folder or a computer—and make sure you can find it.</li>
+  </ol>
+  <p class="small">Do not uninstall openGym before exporting. Android keeps each package's private storage separate; reinstalling GymOn will not make the old storage appear.</p>
+
+  <h2>2. Install GymOn and import</h2>
+  <ol>
+    <li><a href="/#download">Install GymOn</a> from Google Play or the signed APK. The two apps may sit side by side during the move.</li>
+    <li>Open GymOn, choose <b>Settings → Data &amp; backup → Import backup</b>, and select the exported file. Import replaces the current GymOn data, so do it before adding new workouts there.</li>
+    <li>Check your routines, workout history and weigh-ins. Keep the old app and backup until everything you need is present.</li>
+  </ol>
+
+  <h2>3. Reconnect what Android keeps separately</h2>
+  <p>App backups do not transfer Android permissions, sign-in sessions or credentials held in secure storage. You may need to grant Health Connect access again, sign in to your own GymOn server, reconnect Coach providers, and pair the GymOn Wear OS app with the new phone app. If you already sync with your own server, signing in can restore server data too—but export a backup first as a precaution.</p>
+
+  <h2>Who needs to do this?</h2>
+  <ul>
+    <li><b>Standard, Plus or HD APK / Google Play:</b> yes, because these builds use the new package ID.</li>
+    <li><b>F-Droid or GymOn Offline:</b> their established package IDs are retained, so those builds do not have this package-ID break.</li>
+    <li><b>iPhone or Apple Watch:</b> their bundle IDs are unchanged; update through the App Store as usual.</li>
+  </ul>
+  <div class="actions"><a class="btn" href="/#download">Get GymOn</a><a class="link" href="/docs.html#backup">Read about backups</a></div>
+</main>
+<footer><div class="wrap foot"><span class="c">GymOn · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span><div class="links"><a href="/docs.html">Docs</a><a href="/about.html">About</a><a href="/android-migration.html">Android migration</a><a href="https://github.com/DuarteSantos8/openGym" rel="noopener">GitHub</a></div></div></footer>
+<script src="/site.js?v=34" defer></script>
+</body>
+</html>

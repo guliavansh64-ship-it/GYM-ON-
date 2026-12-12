@@ -1,4 +1,4 @@
-openGym is a workout tracker made by people who lift, for people who lift. Plan your week, log every set, and see what you actually did. No account, no ads, no subscription, no tracking.
+GymOn is a workout tracker made by people who lift, for people who lift. Plan your week, log every set, and see what you actually did. No account, no ads, no subscription, no tracking.
 
 PLAN
 • Over 5,600 exercises with animated demos, in 19 languages
@@ -19,15 +19,18 @@ TRACK
 • Edit any past workout, or log one you did on paper
 
 YOURS
-• Everything stays on your phone. Want sync? Connect your own openGym server.
+• Everything stays on your phone. Want sync? Connect your own GymOn server.
 • Import from Strong, Hevy and FitNotes; export everything any time
 • Optional AI coach that drafts your week, with your own API key, and only after it asked you
 • Free and open source (AGPL), built in the open with the community
 
 ON ANDROID
-• Gym reminder: add your gyms and openGym nudges you when you walk in, even with the app closed. It uses your location in the background, only once you switch it on, and your places never leave the phone
+• Gym reminder: add your gyms and GymOn nudges you when you walk in, even with the app closed. It uses your location in the background, only once you switch it on, and your places never leave the phone
 • Health Connect if you want it: finished workouts and weigh-ins go in, heart rate and scale weigh-ins come back
 • A home screen widget with today's plan, and NFC stickers that open the app at your rack
 • This F-Droid build has the standard 180 px animations built in, and no Wear OS link, since that one needs Google Play services
 
-Exercise animations © Gym visual (gymvisual.com), licensed for openGym.
+Exercise animations © Gym visual (gymvisual.com), licensed for GymOn.
+
+ANDROID APP MIGRATION
+If you used the previous openGym Android app, export your backup in Settings → Data & backup before installing GymOn. Import it in GymOn and keep the old app and backup until you have checked your data. The apps install separately.

@@ -9,7 +9,7 @@
 // Styles: website/ref.css. Behaviour (scrollspy, collapsing chapters): website/site.js.
 
 export const FOOTER = `<footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+  <span class="c">GymOn · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
   <div class="links">
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
@@ -29,8 +29,19 @@ const MORE = [['/', 'Home'], ['/docs', 'Docs'], ['/api', 'API'], ['/about', 'Abo
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const slug = s => strip(s).toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)
 
+function ensureBrandNav(html) {
+  // Keep the primary and mobile navigation in sync on every shared site template.
+  if (!/<a\s+class="ql site"\s+href="\/brand(?:\.html)?"/.test(html)) {
+    html = html.replace(/(<a\s+class="ql site"\s+href="\/about(?:\.html)?">About<\/a>)/, '$1\n    <a class="ql site" href="/brand.html">Brand</a>')
+  }
+  if (!/<a\s+class="nl"\s+href="\/brand(?:\.html)?"/.test(html)) {
+    html = html.replace(/(<a\s+class="nl"\s+href="\/about(?:\.html)?">About<\/a>)/, '$1\n    <a class="nl" href="/brand.html">Brand</a>')
+  }
+  return html
+}
+
 export function applyFooter(html) {
-  return html.replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
+  return ensureBrandNav(html).replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
 }
 
 /** The page's chapters: [{ id, label, subs: [{ id, label }] }], adding ids to headings that lack one. */

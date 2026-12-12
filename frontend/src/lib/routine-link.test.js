@@ -136,6 +136,7 @@ describe('routine links: reading a link', () => {
   it('finds the payload in every form the link travels in', () => {
     for (const url of [
       'gymon://r#' + P, 'gymon://r/#' + P, 'GYMON://r#' + P,
+      'opengym://r#' + P, 'opengym://r/#' + P,
       'https://gym.example.org/#/r/' + P, 'http://192.168.1.10:8080/#/r/' + P,
       linkFor(P),
     ]) expect(routinePayloadFromUrl(url), url).toBe(P)
@@ -144,7 +145,7 @@ describe('routine links: reading a link', () => {
   it('ignores everything else, without throwing', () => {
     for (const url of [
       'gymon://r', 'gymon://r#', 'gymon://nfc?do=start', 'https://evil.test/r#' + P,
-      'https://opengym.ch/r#' + P, 'opengym://r#' + P, 'gymon://r/extra#' + P, 'gymon://x#' + P,
+      'https://opengym.ch/r#' + P, 'gymon://r/extra#' + P, 'gymon://x#' + P,
       'gymon://r#hello', 'gymon://r#1.d.<script>', 'javascript:alert(1)', '', null, 42,
       'gymon://r#1.d.' + 'A'.repeat(17000),
     ]) expect(routinePayloadFromUrl(url), String(url).slice(0, 60)).toBeNull()

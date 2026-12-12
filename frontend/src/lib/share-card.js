@@ -191,8 +191,8 @@ const rgba = (c, a) => { const p = parseColor(c) || [0, 0, 0]; return `rgba(${p[
  * sticker has no background at all: white type (dark look), black (light) or the accent. The
  * accent look paints the page in the accent and picks black or white type for it.
  */
-export function sharePalette(template, look, acc = BRAND.green) {
-  const a = parseColor(acc) ? acc : BRAND.green
+export function sharePalette(template, look, acc = BRAND.orange) {
+  const a = parseColor(acc) ? acc : BRAND.orange
   const white = { label: '#ffffff', label2: 'rgba(255, 255, 255, 0.78)', tile: 'rgba(255, 255, 255, 0.14)', sep: 'rgba(255, 255, 255, 0.2)', surface: '#101010', acc: a, accText: a, light: false }
   if (template === 'photo') return { ...white, bg: '#000000' }
   if (template === 'sticker') {
@@ -218,8 +218,8 @@ export const SHARE_BG_PRESETS = ['auto', 'brand', 'black', 'white', 'accent', 'c
 export const SHARE_INK_PRESETS = ['auto', 'white', 'black', 'brand']
 export const SHARE_HI_PRESETS = ['auto', 'brand', 'white', 'black']
 const NAMED = { brand: BRAND.ink, black: '#000000', white: '#ffffff' }
-const HI_NAMED = { brand: BRAND.green, white: '#ffffff', black: '#000000' }
-const INK_NAMED = { white: '#ffffff', black: '#000000', brand: BRAND.green }
+const HI_NAMED = { brand: BRAND.orange, white: '#ffffff', black: '#000000' }
+const INK_NAMED = { white: '#ffffff', black: '#000000', brand: BRAND.orange }
 const hex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : null)
 
 /** A picked colour as a CSS colour: a preset's, a custom #rrggbb, or null for the look's own. */
@@ -240,7 +240,7 @@ function contrastOf(a, b) {
  * left on 'auto' turns black or white for a picked background, so it stays readable; a highlight
  * too close to the paper falls back to the type's colour. A photo keeps its photo behind.
  */
-export function customPalette(base, { template = 'classic', bg = 'auto', ink = 'auto', hi = 'auto' } = {}, acc = BRAND.green) {
+export function customPalette(base, { template = 'classic', bg = 'auto', ink = 'auto', hi = 'auto' } = {}, acc = BRAND.orange) {
   const out = { ...base }
   const own = template === 'classic' || template === 'lifts'
   if (own && bg === 'clear') {

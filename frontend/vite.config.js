@@ -130,6 +130,9 @@ export default defineConfig({
   plugins: [react(), umami, flavor, swStamp, catalogueMedia, adminPortal],
   base: './',
   server: {
+    // Arena proxies live previews through a per-port *.e2b.app host; permit that host family
+    // while keeping Vite's host-check protection for other domains.
+    allowedHosts: ['.e2b.app'],
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core
     // and is imported by the phone build. vite build and vitest already reach it; the dev
     // server needs to be told the workspace is wider than frontend/.

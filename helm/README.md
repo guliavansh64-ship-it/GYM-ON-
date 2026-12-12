@@ -1,6 +1,6 @@
-# openGym Helm chart
+# GymOn Helm chart
 
-Installs openGym on Kubernetes: the API and the web container in a single pod, a PVC for the data, a
+Installs GymOn on Kubernetes: the API and the web container in a single pod, a PVC for the data, a
 Service, and optionally an Ingress or a Gateway API HTTPRoute with a cert-manager certificate. It
 deploys the same thing as the plain manifests in [`kubernetes/`](../kubernetes), but lets you set
 everything from values.
@@ -13,8 +13,8 @@ Read [docs/SELF_HOSTING.md](../docs/SELF_HOSTING.md) first. The passkey requirem
 ## Install
 
 ```bash
-git clone https://github.com/DuarteSantos8/openGym
-cd openGym
+git clone https://github.com/DuarteSantos8/openGym GymOn
+cd GymOn
 
 helm install opengym ./helm -n fitness --create-namespace \
   --set api.env.RP_ID=gym.example.com \
@@ -123,7 +123,7 @@ The chart keeps the PVC on `helm uninstall` (`helm.sh/resource-policy: keep`). T
 the data, delete it by hand.
 
 The exercise stills and animations are part of the web image, so there is no media volume. Charts
-before openGym 1.4.0 created a `<release>-media` PVC for a download; after upgrading it is no
+before GymOn 1.4.0 created a `<release>-media` PVC for a download; after upgrading it is no
 longer mounted, and since Helm keeps it, delete it by hand once the new pod runs.
 
 ### Images

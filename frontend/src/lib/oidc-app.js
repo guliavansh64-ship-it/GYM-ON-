@@ -1,7 +1,7 @@
 // The phone app signs in with the server's identity provider (#130) in the system browser, never
 // in a WebView of its own: ASWebAuthenticationSession on iPhone, a Custom Tab on Android (the
 // local OidcBrowser plugin, ios/App/App/OidcBrowserPlugin.swift and android/.../OidcBrowserPlugin.java).
-// The server sends the browser back to opengym://oidc with a one-time code, and the code is only
+// The server sends the browser back to gymon://oidc with a one-time code, and the code is only
 // good together with the verifier made here, so another app that grabs the scheme gets nothing.
 import { oidcRedeem } from './api.js'
 import { oidcErrorText } from './oidc.js'

@@ -8,6 +8,7 @@ describe('parseWidgetLink', () => {
     expect(parseWidgetLink('gymon://home')).toEqual({ to: '/' })
     expect(parseWidgetLink('gymon://stats')).toEqual({ to: '/stats' })
     expect(parseWidgetLink('gymon://stats/')).toEqual({ to: '/stats' })
+    expect(parseWidgetLink('opengym://home')).toEqual({ to: '/' }) // links on existing widgets keep working
     expect(parseWidgetLink('gymon://weigh-in')).toEqual({ action: 'weigh-in' })
     expect(parseWidgetLink('gymon://start?r=r1,r2')).toEqual({ action: 'start', ids: ['r1', 'r2'] })
     expect(parseWidgetLink('gymon://start')).toEqual({ action: 'start', ids: [] })

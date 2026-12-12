@@ -326,6 +326,27 @@ describe('pickApk: Standard and HD APKs', () => {
   })
 })
 
+describe('pickApk: the OpenGym-to-GymOn filename transition', () => {
+  const a = n => ({ name: n, browser_download_url: `https://github.com/example/gym-app/releases/download/v1.4.5/${n}` })
+  const legacy = [
+    'openGym-1.4.5.apk', 'openGym-1.4.5.apk.sha256',
+    'openGym-Plus-1.4.5.apk', 'openGym-Plus-1.4.5.apk.sha256',
+    'openGym-HD-1.4.5.apk', 'openGym-HD-1.4.5.apk.sha256',
+  ].map(a)
+
+  it('still finds the old Standard, Plus and HD names and their matching checksums', () => {
+    for (const [variant, name] of [
+      ['standard', 'openGym-1.4.5.apk'],
+      ['plus', 'openGym-Plus-1.4.5.apk'],
+      ['hd', 'openGym-HD-1.4.5.apk'],
+    ]) {
+      const { apk, hash } = pickApk(legacy, variant)
+      expect(apk.name).toBe(name)
+      expect(hash.name).toBe(`${name}.sha256`)
+    }
+  })
+})
+
 describe('pickApk: Standard, Plus and HD', () => {
   const a = n => ({ name: n, browser_download_url: `https://github.com/example/gym-app/releases/download/v1.4.2/${n}` })
   const NAMES = ['GymOn-1.4.2.apk', 'GymOn-1.4.2.apk.sha256', 'GymOn-HD-1.4.2.apk', 'GymOn-HD-1.4.2.apk.sha256',

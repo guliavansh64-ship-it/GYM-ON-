@@ -1,4 +1,4 @@
-# How openGym fits together
+# How GymOn fits together
 
 A map of the code for people about to change it. For running an instance, read
 [SELF_HOSTING.md](SELF_HOSTING.md); for the phone apps, [MOBILE.md](MOBILE.md) and

@@ -30,6 +30,7 @@
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="gymon" />
+                <data android:scheme="opengym" />
             </intent-filter>
             <!-- gymon:// links from NFC stickers, routines, OIDC, widgets, and shortcuts. -->
             <intent-filter>
@@ -37,6 +38,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="gymon" />
+                <data android:scheme="opengym" />
             </intent-filter>
         </activity>
 
