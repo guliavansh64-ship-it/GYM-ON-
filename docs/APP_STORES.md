@@ -1,13 +1,13 @@
-# openGym in Google Play and the App Store
+# GymOn in Google Play and the App Store
 
-openGym ships to phones three ways, and to watches two more, all from the same code and the same version number:
+GymOn ships to phones three ways, and to watches two more, all from the same code and the same version number:
 
 | | Where | Who installs updates | Built where |
 |---|---|---|---|
 | Android APK | GitHub release, opengym.ch | the app itself (Settings → About) | release machine |
 | Android, Google Play | Play Store | Google Play | release machine |
 | iPhone (+ Apple Watch) | App Store, TestFlight beta | the App Store | Mac runner (compile) + release machine (finish, sign, upload) |
-| Wear OS watch | Play Store (Wear OS closed test), `openGym-Wear-X.Y.Z.apk` on the GitHub release | Google Play, or by hand for the APK | release machine (`scripts/android/build-wear.sh`) |
+| Wear OS watch | Play Store (Wear OS closed test), `GymOn-WearOS-watch-only-X.Y.Z.apk` on the GitHub release | Google Play, or by hand for the APK | release machine (`scripts/android/build-wear.sh`) |
 | Garmin watch | [Connect IQ Store](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08) | Garmin Connect | release machine (`openGym.iq`, uploaded by hand, see GARMIN.md) |
 
 The two Android builds are flavours of one Gradle project (`frontend/android/app/build.gradle`):
@@ -15,6 +15,14 @@ The two Android builds are flavours of one Gradle project (`frontend/android/app
 since Google Play does not allow an app to update itself. Same application id, same key, so a
 phone can move from the APK to Play without losing its data. The page asks which build it runs in
 (`ChannelPlugin`, `lib/channel.js`) and shows the update row only in the APK.
+
+**Android package migration (v1.4.6):** the Standard/Plus/HD and Play builds now use
+`com.gymon.app`; the previous Android release used `ch.duartesantos.opengym`. Android treats
+those as different apps, so existing users must export a backup from openGym before installing
+GymOn, then import it in GymOn. App-private data, permissions and secure credentials are not
+copied automatically. The F-Droid and Offline flavours retain their established IDs
+(`ch.duartesantos.opengym` and `ch.duartesantos.opengym.offline`) so those installs can update in
+place. The iOS bundle IDs, signing identities and data formats remain unchanged.
 
 **Why the release machine:** the full-quality exercise animations may only ever be inside the
 app package itself (Gym visual licence, Part B), never in a repository, a CI run or a file anyone
@@ -54,9 +62,9 @@ cd gym-app        # the release checkout, at the release tag
 export ANDROID_HOME=/opt/android-sdk
 K=/root/.config/opengym
 scripts/android/build-release.sh $K/opengym-release.keystore $K/keystore.pass $K/key.alias ~/release
-#  → openGym-X.Y.Z.apk, openGym-Plus-X.Y.Z.apk, openGym-HD-X.Y.Z.apk (each + .sha256, and
+#  → GymOn-X.Y.Z.apk, GymOn-Plus-X.Y.Z.apk, GymOn-HD-X.Y.Z.apk (each + .sha256, and
 #    SHA256SUMS) for the GitHub release (APK_ONLY=1: only these),
-#    openGym-X.Y.Z.aab for Google Play
+#    GymOn-X.Y.Z.aab for Google Play
 ```
 
 Put them on the GitHub release with `scripts/android/upload-release.sh vX.Y.Z ~/release`, never
@@ -88,7 +96,7 @@ reproducible, so F-Droid ships it with our signature when we give it a matching 
 
 ```sh
 scripts/android/build-fdroid-reference.sh $K/opengym-release.keystore $K/keystore.pass $K/key.alias ~/release vX.Y.Z
-#  → openGym-FDroid-X.Y.Z.apk (+ .sha256): attach it to the GitHub release of vX.Y.Z
+#  → GymOn-FDroid-X.Y.Z.apk (+ .sha256): attach it to the GitHub release of vX.Y.Z
 ```
 
 It builds in a fresh clone of the tag with JDK 21 and a clean environment, and signs without
@@ -162,7 +170,7 @@ The full-quality files only ever travel from the release machine to Apple, like 
    run a closed test with at least 12 testers for 14 days in a row before it can publish to
    production; the Discord community is the obvious tester pool. An *organisation* account
    (needs a D-U-N-S number) skips that.
-2. Create the app: name openGym, default language English, free, no ads.
+2. Create the app: name GymOn, default language English, free, no ads.
 3. **App signing:** choose to use your own key ("Use existing app signing key", Play's PEPK
    tool exports it encrypted). Then Play signs with the same key as the APK and people can
    switch from the APK to Play keeping their data. With a key Google generates, the two are
@@ -188,10 +196,9 @@ on the phone (Settings → Reset, or uninstall).
 
 1. Apple Developer Program (99 USD a year, as an individual; the seller name shown is your
    legal name).
-2. App Store Connect → new app "openGym: Workout Tracker" (plain "openGym" is taken as an App
-   Store name; the home screen still says openGym), bundle id `ch.opengym.app`. The iPhone app
-   has its own bundle id because `ch.duartesantos.opengym` is held by another Apple team (an
-   Xcode build of the public code reserves it); Android keeps `ch.duartesantos.opengym`.
+2. App Store Connect → create the GymOn app, bundle id `ch.opengym.app`. The iPhone app
+   keeps this bundle ID because it is already registered to the project; Android's new phone
+   builds use `com.gymon.app`, while F-Droid retains its established package ID.
 3. Signing material, all doable from Linux:
    - `openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=Duarte Santos/emailAddress=…"`,
      upload the CSR under Certificates → Apple Distribution, download `distribution.cer`, then

@@ -32,4 +32,12 @@
     <loc>https://opengym.ch/it/about.html</loc><lastmod>2026-10-10</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://opengym.ch/about.html"/><xhtml:link rel="alternate" hreflang="it" href="https://opengym.ch/it/about.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://opengym.ch/about.html"/>
   </url>
+  <url>
+    <loc>https://opengym.ch/android-migration.html</loc><lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://opengym.ch/android-migration.html"/><xhtml:link rel="alternate" hreflang="it" href="https://opengym.ch/it/migrazione-android.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://opengym.ch/android-migration.html"/>
+  </url>
+  <url>
+    <loc>https://opengym.ch/it/migrazione-android.html</loc><lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://opengym.ch/android-migration.html"/><xhtml:link rel="alternate" hreflang="it" href="https://opengym.ch/it/migrazione-android.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://opengym.ch/android-migration.html"/>
+  </url>
 </urlset>

@@ -6,9 +6,10 @@
  * nobody can finish their own sign-in in someone else's browser (login CSRF). The ID token is
  * checked in jwt.js; who it lets in is decided in accounts.js.
  *
- * The phone app goes through the system browser and comes back on opengym://oidc with a one-time
- * code. The code alone is worth nothing: it is bound to a verifier only the app holds (the same
- * idea as PKCE), so another app grabbing the custom scheme gets nothing it can redeem. */
+ * The phone app goes through the system browser and comes back on gymon://oidc with a one-time
+ * code (older releases may still request opengym://oidc). The code alone is worth nothing: it is
+ * bound to a verifier only the app holds (the same idea as PKCE), so another app grabbing the
+ * custom scheme gets nothing it can redeem. */
 import crypto from 'node:crypto';
 import { verifyIdToken, allowedAlgs, OidcError } from './jwt.js';
 import { decide, accessOf, linkedTo, nameFor } from './accounts.js';

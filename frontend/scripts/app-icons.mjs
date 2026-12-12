@@ -16,8 +16,9 @@
  *   android/app/src/main/res/drawable/ic_launcher_monochrome.xml  the glyph alone, for Android 13's
  *                                                             themed icons (Material You, #311); every
  *                                                             adaptive icon names it, the default too
- * The default icon keeps the files @capacitor/assets made for it (docs/MOBILE.md); only its
- * preview comes from here.
+ * The default launcher icon is the GymOn mascot artwork (public/gymon-logos/default.png); its
+ * settings preview is the 112 px copy in resources/icons/gymon-default-preview.png. The other
+ * previews and every alternate icon are drawn by this script.
  *
  * Usage: node scripts/app-icons.mjs            write everything
  *        node scripts/app-icons.mjs --check    exit 1 when a committed file differs from a fresh draw */
@@ -283,7 +284,9 @@ export function files(rects = glyph()) {
   const out = []
   const colors = []
   for (const v of APP_ICON_VARIANTS) {
-    out.push([`public/app-icons/${v.id}.png`, () => draw(v, PREVIEW, { rects })])
+    out.push([`public/app-icons/${v.id}.png`, () => v.id === 'default'
+      ? readFileSync(join(ROOT, 'resources/icons/gymon-default-preview.png'))
+      : draw(v, PREVIEW, { rects })])
     if (v.id === 'default') continue
     if (!v.art) out.push([`resources/icons/${v.id}.svg`, () => svgOf(v, rects)])
     const set = `ios/App/App/Assets.xcassets/${v.ios}.appiconset`

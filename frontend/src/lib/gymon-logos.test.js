@@ -25,6 +25,7 @@ describe('gymon-logos', () => {
       expect(existsSync(publicDir + item.src)).toBe(true)
     }
     expect(gymonLogoById('unknown').id).toBe('default')
+    expect(gymonLogoById('default').hex).toBe('#ff7a1a')
   })
 
   it('resolves broad seasons and default fallbacks', () => {

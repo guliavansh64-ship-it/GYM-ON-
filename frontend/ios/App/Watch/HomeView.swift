@@ -13,7 +13,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(store.ready?.today != nil ? Text("Today") : Text(verbatim: "")) // the logo says openGym, centred with the rest
+                .navigationTitle(store.ready?.today != nil ? Text("Today") : Text(verbatim: "")) // the GymOn mark stays centred with the rest
                 .toolbar { ToolbarItem(placement: .topBarLeading) { PhoneMark().environmentObject(store) } }
         }
         // Hidden: a long press shows what arrived from the phone (animations, sync, heart rate).
@@ -62,7 +62,7 @@ struct HomeView: View {
                 .padding(.horizontal, 2)
             }
         } else {
-            // Nothing from the phone yet (it sends only while openGym runs there): say so, rather
+            // Nothing from the phone yet (it sends only while GymOn runs there): say so, rather
             // than a "no workout" that reads as if the two were in touch.
             let fresh = !store.heardFromPhone && store.ready == nil
             ScrollView {
@@ -153,12 +153,12 @@ struct TodayCard: View {
     }
 }
 
-/// The logo mark in brand green (not the accent: the logo is not the user's colour), for a screen
+/// The orange GymOn mark (not the accent: the logo is not the user's colour), for a screen
 /// with nothing else to show.
 struct LogoMark: View {
     var body: some View {
-        OpenGymLogo()
-            .fill(OpenGymLogo.green)
+        GymOnMark()
+            .fill(GymOnMark.orange)
             .frame(width: 60, height: 30)
             .accessibilityHidden(true)
     }

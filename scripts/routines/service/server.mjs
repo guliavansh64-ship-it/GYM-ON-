@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The routines service behind opengym.ch/routines/api/: takes routine submissions, sends each to
 // Telegram for a person to approve or reject, commits approved ones to the routines-inbox branch on
-// GitHub, and counts "Copy to openGym" clicks. Plain node:http, no dependencies; the photo is
+// GitHub, and counts "Copy to GymOn" clicks. Plain node:http, no dependencies; the photo is
 // re-encoded by cwebp (libwebp-tools), which also drops every bit of metadata.
 //
 // Privacy: no cookies, nothing about a visitor is written to disk. Rate limits key on a hash of
@@ -156,7 +156,7 @@ const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /** The moderation message: everything needed to decide, in Telegram HTML, under 4096 characters. */
 export function moderationText(sub, { label = '', cat } = {}) {
   const r = sub.routine
-  const head = `${label ? `<b>[${tgEsc(label)}]</b> ` : ''}New routine for opengym.ch/routines`
+  const head = `${label ? `<b>[${tgEsc(label)}]</b> ` : ''}New GymOn routine from opengym.ch/routines`
   const lines = [
     head, '',
     `<b>${tgEsc(r.title)}</b>`,
@@ -242,7 +242,7 @@ export function githubClient({ token, repo, branch, base }, fetchImpl = fetch) {
   }
   const exists = async p => (await call('GET', `/contents/${p}?ref=${encodeURIComponent(branch)}`)).status === 200
   async function put(p, buf, message) {
-    const r = await call('PUT', `/contents/${p}`, { message, content: buf.toString('base64'), branch, committer: { name: 'openGym routines', email: 'contact@duarte-santos.ch' } })
+    const r = await call('PUT', `/contents/${p}`, { message, content: buf.toString('base64'), branch, committer: { name: 'GymOn routines', email: 'contact@duarte-santos.ch' } })
     if (r.status !== 201 && r.status !== 200) throw new Error(`GitHub: can't write ${p} (${r.status} ${r.j.message || ''})`)
     return r.j.commit?.html_url
   }
@@ -267,7 +267,7 @@ export function planFromRequest(body, cat) {
   let data
   if (typeof body.link === 'string' && body.link.trim()) {
     const p = payloadFromLink(body.link)
-    if (!p) throw new Error('That is not an openGym routine link. It starts with https://opengym.ch/r#')
+    if (!p) throw new Error('That is not a GymOn routine link. It starts with https://opengym.ch/r#')
     data = decodePayload(p)
   } else if (body.plan && typeof body.plan === 'object') data = body.plan
   else throw new Error('Paste a routine link or pick a plan file first.')

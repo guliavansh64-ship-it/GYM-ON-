@@ -27,6 +27,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>gymon</string>
+				<string>opengym</string>
 			</array>
 		</dict>
 		<!-- Garmin Connect Mobile comes back here with the Garmins picked for GymOn

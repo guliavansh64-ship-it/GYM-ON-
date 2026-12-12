@@ -5690,7 +5690,7 @@ export default {
   "White": "Hvid",
   "Your own code for this set": "Din egen kode til dette sæt",
   "GymOn dark": "GymOn mørk",
-  "GymOn green": "GymOn grøn",
+  "GymOn orange": "GymOn Orange",
   "A model on your network": "En model på dit netværk",
   "A paid ChatGPT plan, on the web. Business and Enterprise workspaces decide whether members may add their own.": "Et betalt ChatGPT-abonnement, på nettet. Business- og Enterprise-arbejdsområder bestemmer, om medlemmer må tilføje deres egne.",
   "Add GymOn to the assistant app you already pay for": "Tilføj GymOn til den assistent-app, du allerede betaler for",

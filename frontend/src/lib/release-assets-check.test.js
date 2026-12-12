@@ -12,18 +12,18 @@ const texts = r => Object.fromEntries([
   ...r.assets.filter(a => a.name.endsWith('.sha256')).map(a => [a.name, `${HEX}  ${a.name.replace(/\.sha256$/, '')}`]),
   ['SHA256SUMS', r.assets.filter(a => a.name.endsWith('.apk')).map(a => `${HEX}  ${a.name}`).join('\n')],
 ])
-const phones = v => [`openGym-${v}.apk`, `openGym-Plus-${v}.apk`, `openGym-HD-${v}.apk`]
+const phones = (v, product = 'openGym') => [`${product}-${v}.apk`, `${product}-Plus-${v}.apk`, `${product}-HD-${v}.apk`]
 
 describe('the Wear OS APK renamed to watch only', () => {
   it('is not missing when the last release had the old name', () => {
     const prev = release('v1.4.5', [...phones('1.4.5'), 'openGym-Wear-1.4.5.apk'])
-    const next = release('v1.4.6', [...phones('1.4.6'), 'openGym-WearOS-watch-only-1.4.6.apk'])
+    const next = release('v1.4.6', [...phones('1.4.6', 'GymOn'), 'GymOn-WearOS-watch-only-1.4.6.apk'])
     expect(problems(next, texts(next), prev)).toEqual([])
   })
   it('a release without it is still caught', () => {
     const prev = release('v1.4.5', [...phones('1.4.5'), 'openGym-Wear-1.4.5.apk'])
-    const next = release('v1.4.6', phones('1.4.6'))
-    expect(problems(next, texts(next), prev).join(' ')).toMatch(/openGym-WearOS-watch-only-1\.4\.6\.apk is missing/)
+    const next = release('v1.4.6', phones('1.4.6', 'GymOn'))
+    expect(problems(next, texts(next), prev).join(' ')).toMatch(/GymOn-WearOS-watch-only-1\.4\.6\.apk is missing/)
   })
   it('is never a phone kind', () => {
     expect(OTHER.test('openGym-WearOS-watch-only-1.4.6.apk')).toBe(true)

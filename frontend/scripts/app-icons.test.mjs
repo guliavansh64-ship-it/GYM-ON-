@@ -41,9 +41,12 @@ describe('generated icon files', () => {
     }
   })
 
-  it('match a fresh draw (the small ones; --check compares them all)', () => {
+  it('match a fresh draw or the canonical GymOn mascot preview (--check compares them all)', () => {
     for (const v of APP_ICON_VARIANTS) {
-      expect(readFileSync(join(ROOT, `public/app-icons/${v.id}.png`)).equals(draw(v, PREVIEW)), v.id).toBe(true)
+      const expected = v.id === 'default'
+        ? readFileSync(join(ROOT, 'resources/icons/gymon-default-preview.png'))
+        : draw(v, PREVIEW)
+      expect(readFileSync(join(ROOT, `public/app-icons/${v.id}.png`)).equals(expected), v.id).toBe(true)
     }
     const sky = APP_ICON_VARIANTS.find(v => v.id === 'sky')
     expect(readFileSync(join(ROOT, `${RES}/mipmap-mdpi/ic_launcher_sky_round.png`)).equals(draw(sky, 48, { round: true }))).toBe(true)

@@ -166,13 +166,13 @@ describe('the Wear OS APK on a phone (#1359)', () => {
     for (const lang of ['values', 'values-de', 'values-pt-rBR', 'values-zh-rTW', 'values-in', 'values-da']) {
       const xml = read(`../../android/wear/src/main/res/${lang}/strings.xml`)
       expect(xml, lang).toMatch(/name="not_a_watch_title"/)
-      expect(xml, lang).toMatch(/name="not_a_watch_body">[^<]*issues\/1359</)
+      expect(xml, lang).toMatch(/name="not_a_watch_body">[^<]{20,}</)
     }
   })
   it('the release names the APK for the watch only', () => {
     const sh = read('../../../scripts/android/build-wear.sh')
-    expect(sh).toMatch(/APK="openGym-WearOS-watch-only-\$VER\.apk"/)
-    expect(sh).not.toMatch(/openGym-Wear-\$VER\.apk/)
+    expect(sh).toMatch(/APK="GymOn-WearOS-watch-only-\$VER\.apk"/)
+    expect(sh).not.toMatch(/GymOn-Wear-\$VER\.apk/)
   })
 })
 

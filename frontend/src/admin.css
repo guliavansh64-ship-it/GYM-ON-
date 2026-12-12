@@ -168,16 +168,20 @@
 .adm-auth-wrap::before{
   content:'';position:fixed;inset:-20vh auto auto 50%;transform:translateX(-50%);
   width:min(540px,110vw);height:340px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(255,122,26,.18),transparent 70%);
   background:radial-gradient(ellipse at center,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%);
 }
 .adm-auth-card{
   position:relative;overflow:hidden;
   border:1px solid var(--raised-line);
+  background:var(--surface);
   background:linear-gradient(180deg,color-mix(in srgb,var(--surface-2) 32%,var(--surface)),var(--surface));
+  box-shadow:0 22px 54px -26px rgba(255,122,26,.4);
   box-shadow:0 22px 54px -26px color-mix(in srgb,var(--acc) 40%,transparent);
 }
 .adm-auth-card::before{
   content:'';position:absolute;inset:0 0 auto 0;height:2px;
+  background:linear-gradient(90deg,var(--acc),var(--teal));
   background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 45%,var(--teal)));
 }
 
@@ -185,11 +189,13 @@
 .adm-shell{position:relative;padding-bottom:24px}
 .adm-shell::before{
   content:'';position:fixed;inset:-140px 0 auto 0;height:300px;pointer-events:none;z-index:-1;
+  background:radial-gradient(620px 220px at 50% 0,rgba(255,122,26,.14),transparent 72%);
   background:radial-gradient(620px 220px at 50% 0,color-mix(in srgb,var(--acc) 14%,transparent),transparent 72%);
 }
 .adm-banner{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding:14px 16px;margin:6px 0 12px;border-radius:var(--r-lg);
+  background:var(--surface);
   background:linear-gradient(180deg,color-mix(in srgb,var(--surface-2) 42%,var(--surface)),var(--surface));
   border:1px solid var(--raised-line);
 }
@@ -208,7 +214,7 @@
   background:var(--surface);color:var(--label);font:inherit;cursor:pointer;
   transition:transform var(--fast) var(--ease),border-color var(--fast) var(--ease),background var(--fast) var(--ease);
 }
-.adm-kpi:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--raised-line));background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}
+.adm-kpi:hover{border-color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--raised-line));background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}
 .adm-kpi:active{transform:scale(var(--press-scale))}
 .adm-kpi-top{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:var(--fs-caption);color:var(--label-2);font-weight:500}
 .adm-kpi-val{font-size:1.5rem;font-weight:700;letter-spacing:-.028em;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -231,10 +237,11 @@
   color:var(--label-2);font:inherit;font-size:var(--fs-footnote);font-weight:600;cursor:pointer;white-space:nowrap;
   transition:background var(--fast) var(--ease),color var(--fast) var(--ease),transform var(--fast) var(--ease);
 }
-.adm-tab:hover{color:var(--label);background:color-mix(in srgb,var(--surface-2) 65%,transparent)}
+.adm-tab:hover{color:var(--label);background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 65%,transparent)}
 .adm-tab:active{transform:scale(.97)}
 .adm-tab.on{
   background:var(--acc);color:var(--on-acc);
+  box-shadow:none;
   box-shadow:0 6px 16px -6px color-mix(in srgb,var(--acc) 70%,transparent);
 }
 .adm-tab-badge{
@@ -296,7 +303,7 @@
   border-radius:11px;background:var(--surface-2);border:1px solid transparent;
   transition:border-color var(--fast) var(--ease);
 }
-.adm-search:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.adm-search:focus-within{border-color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 .adm-search .icn{color:var(--label-3);font-size:.9375rem;flex:none}
 .adm-search input{
   flex:1;min-width:0;border:0;background:transparent;color:var(--label);font:inherit;
@@ -309,6 +316,7 @@
 
 .adm-live-dot{
   display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 3px rgba(48,209,88,.22);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent);
 }
 

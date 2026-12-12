@@ -10,8 +10,8 @@
 //
 // It lives in the URL FRAGMENT: browsers never send that part to a server, so opengym.ch only
 // serves the page (website/r/index.html) and never sees the routine. The same payload opens the
-// app as opengym://r#<payload>, Android's https://opengym.ch/r filter, or a web app at
-// <server>/#/r/<payload>.
+// app as gymon://r#<payload> (legacy opengym://r links remain readable), Android's
+// https://opengym.ch/r filter, or a web app at <server>/#/r/<payload>.
 //
 // Which of those a link names (#1337): the phone apps and the demo link to opengym.ch/r, which
 // opens the app on the friend's phone and has a box for "I run my own server". The web app on a
@@ -197,7 +197,7 @@ const PAYLOAD_RE = /^\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+$/
 /**
  * The payload of a routine link, or null for anything else. Never throws. Reads
  *   https://opengym.ch/r#P  https://opengym.ch/r/#P  (www. too)
- *   opengym://r#P  opengym://r/#P
+ *   gymon://r#P  gymon://r/#P  (and legacy opengym://r links)
  *   any web app's  .../#/r/P  (the hash route the website's "Open in the web app" uses)
  */
 export function routinePayloadFromUrl(raw) {
@@ -209,7 +209,7 @@ export function routinePayloadFromUrl(raw) {
   const proto = u.protocol.toLowerCase()
   const route = /^\/r\/([^/?#]+)\/?$/.exec(hash)
   if (route) return ok(route[1])
-  if (proto !== 'gymon:') return null
+  if (proto !== 'gymon:' && proto !== 'opengym:') return null
   const host = (u.hostname || '').toLowerCase()
   const rest = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
   if (host !== 'r' || rest) return null

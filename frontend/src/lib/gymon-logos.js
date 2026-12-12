@@ -107,7 +107,7 @@ function isEidDate(d) {
 export const GYMON_LOGOS = [
   {
     id: 'default', label: 'Default', windowLabel: 'All Year', kind: 'default',
-    hex: '#ff6b00', src: 'gymon-logos/default.png',
+    hex: '#ff7a1a', src: 'gymon-logos/default.png',
     match: () => false,
   },
   // Specific festivals (evaluated in priority order)
@@ -287,7 +287,7 @@ export function applyGymonBrandAssets(logo) {
   if (typeof document === 'undefined' || !logo) return
   const de = document.documentElement
   de.dataset.gymonTheme = logo.id
-  de.style.setProperty('--gymon-theme-hex', logo.hex || '#ff6b00')
+  de.style.setProperty('--gymon-theme-hex', logo.hex || '#ff7a1a')
   for (const rel of ['icon', 'apple-touch-icon']) {
     const el = document.querySelector(`link[rel="${rel}"]`)
     if (el && el.getAttribute('href') !== logo.src) el.setAttribute('href', logo.src)

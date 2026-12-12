@@ -556,9 +556,9 @@ build:apk:
           --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
           --ks-key-alias "$ANDROID_KEY_ALIAS" \
           --key-pass "env:ANDROID_KEYSTORE_PASSWORD" \
-          --out "$CI_PROJECT_DIR/openGym-$VER.apk" aligned.apk
+          --out "$CI_PROJECT_DIR/GymOn-$VER.apk" aligned.apk
         rm -f "$CI_PROJECT_DIR/.ks.jks"
-        "$BT/apksigner" verify --print-certs "$CI_PROJECT_DIR/openGym-$VER.apk"
+        "$BT/apksigner" verify --print-certs "$CI_PROJECT_DIR/GymOn-$VER.apk"
       elif [ -n "${CI_COMMIT_TAG:-}" ]; then
         # A release must never quietly ship an APK nobody can install. If the key is missing
         # on a tag, something is wrong with the protected variables — say so and stop.
@@ -567,7 +567,7 @@ build:apk:
         exit 1
       else
         echo "No signing key on this ref — producing an UNSIGNED apk (cannot be installed)."
-        "$BT/zipalign" -f -p 4 "$UNSIGNED" "$CI_PROJECT_DIR/openGym-$VER-unsigned.apk"
+        "$BT/zipalign" -f -p 4 "$UNSIGNED" "$CI_PROJECT_DIR/GymOn-$VER-unsigned.apk"
       fi
       echo "APK_VERSION=$VER" >> "$CI_PROJECT_DIR/apk.env"
     # On a release tag the APK also goes into the generic package registry, which is
@@ -579,10 +579,10 @@ build:apk:
       # Sideloading means nobody's app store checked this file for you, so publish the
       # digest next to it rather than leaving people to trust the download. Written for
       # every build (branch artifacts too), uploaded only from a release tag.
-      for apk in openGym-*.apk; do sha256sum "$apk" > "$apk.sha256"; cat "$apk.sha256"; done
-      if [ -n "${CI_COMMIT_TAG:-}" ] && [ -f "openGym-$APK_VERSION.apk" ]; then
-        echo "APK_SHA256=$(cut -d' ' -f1 "openGym-$APK_VERSION.apk.sha256")" >> apk.env
-        for f in "openGym-$APK_VERSION.apk" "openGym-$APK_VERSION.apk.sha256"; do
+      for apk in GymOn-*.apk; do sha256sum "$apk" > "$apk.sha256"; cat "$apk.sha256"; done
+      if [ -n "${CI_COMMIT_TAG:-}" ] && [ -f "GymOn-$APK_VERSION.apk" ]; then
+        echo "APK_SHA256=$(cut -d' ' -f1 "GymOn-$APK_VERSION.apk.sha256")" >> apk.env
+        for f in "GymOn-$APK_VERSION.apk" "GymOn-$APK_VERSION.apk.sha256"; do
           curl --fail --silent --show-error \
             --header "JOB-TOKEN: $CI_JOB_TOKEN" \
             --upload-file "$f" \
@@ -591,10 +591,10 @@ build:apk:
         done
       fi
   artifacts:
-    name: "openGym-apk-$CI_COMMIT_REF_SLUG"
+    name: "GymOn-apk-$CI_COMMIT_REF_SLUG"
     paths:
-      - "openGym-*.apk"
-      - "openGym-*.apk.sha256"
+      - "GymOn-*.apk"
+      - "GymOn-*.apk.sha256"
     reports:
       dotenv: apk.env
     expire_in: 30 days
@@ -651,22 +651,22 @@ build:ios:
       # An .ipa is a zip with the .app under Payload/.
       rm -rf Payload && mkdir Payload
       cp -R build/App.xcarchive/Products/Applications/App.app Payload/
-      zip -qr "$CI_PROJECT_DIR/openGym-$VER-unsigned.ipa" Payload
+      zip -qr "$CI_PROJECT_DIR/GymOn-$VER-unsigned.ipa" Payload
       cd "$CI_PROJECT_DIR"
-      sha256sum "openGym-$VER-unsigned.ipa" > "openGym-$VER-unsigned.ipa.sha256"
-      cat "openGym-$VER-unsigned.ipa.sha256"
+      sha256sum "GymOn-$VER-unsigned.ipa" > "GymOn-$VER-unsigned.ipa.sha256"
+      cat "GymOn-$VER-unsigned.ipa.sha256"
       echo "IPA_VERSION=$VER" > ipa.env
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
-        for f in "openGym-$VER-unsigned.ipa" "openGym-$VER-unsigned.ipa.sha256"; do
+        for f in "GymOn-$VER-unsigned.ipa" "GymOn-$VER-unsigned.ipa.sha256"; do
           curl --fail --silent --show-error             --header "JOB-TOKEN: $CI_JOB_TOKEN"             --upload-file "$f"             "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/opengym-ios/$VER/$f"
           echo "uploaded $f to the generic package registry"
         done
       fi
   artifacts:
-    name: "openGym-ipa-$CI_COMMIT_REF_SLUG"
+    name: "GymOn-ipa-$CI_COMMIT_REF_SLUG"
     paths:
-      - "openGym-*.ipa"
-      - "openGym-*.ipa.sha256"
+      - "GymOn-*.ipa"
+      - "GymOn-*.ipa.sha256"
     reports:
       dotenv: ipa.env
     expire_in: 30 days

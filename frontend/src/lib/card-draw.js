@@ -45,7 +45,7 @@ export function mixColor(a, b, p) {
 }
 
 // The accent as words on a light card: the accent darkened by 38 %, as before, while that reads at
-// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #a3e635, a yellow, a pastel of
+// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #ff7a1a, a yellow, a pastel of
 // the user's own) keeps going down its own hue until it does (lib/accent.js inkIn, 1.4.5).
 export function accTextOnLight(a) {
   const mixed = mixColor(a, '#000000', 0.62)
@@ -55,9 +55,9 @@ export function accTextOnLight(a) {
   return hex ? inkIn(hex, 'light') : mixed
 }
 
-export function cardPalette(style, acc = BRAND.green) {
+export function cardPalette(style, acc = BRAND.orange) {
   const light = style === 'light'
-  const a = parseColor(acc) ? acc : BRAND.green
+  const a = parseColor(acc) ? acc : BRAND.orange
   return light
     ? { bg: '#f2f2f7', surface: '#ffffff', tile: '#f2f2f7', label: '#000000', label2: '#6c6c70', acc: a, accText: accTextOnLight(a), sep: '#e5e5ea', light: true }
     : { bg: '#000000', surface: '#1c1c1e', tile: '#2c2c2e', label: '#ffffff', label2: '#98989f', acc: a, accText: a, sep: '#38383a', light: false }
@@ -67,10 +67,10 @@ export function cardPalette(style, acc = BRAND.green) {
 // corners and these exact proportions: the logo is not ours to restyle per card.
 const MARK = [[-176, -14, 352, 28], [-176, -57, 36, 114], [-125, -87, 47, 174], [78, -87, 47, 174], [140, -57, 36, 114]]
 export const MARK_ASPECT = 352 / 174
-export const BRAND = { green: '#a3e635', ink: '#0c0e12', light: '#eef1f6', dark: '#12151b' }
+export const BRAND = { orange: '#ff7a1a', ink: '#080b10', light: '#eef1f6', dark: '#12151b' }
 
 /** The logo mark, `h` high, its left edge at x, centred on y. */
-export function drawMark(ctx, x, y, h, color = BRAND.green) {
+export function drawMark(ctx, x, y, h, color = BRAND.orange) {
   const s = h / 174
   ctx.save()
   ctx.translate(x + 176 * s, y)
@@ -94,19 +94,19 @@ function contrast(a, b) {
 }
 
 /**
- * On a coloured card where the brand green can't be seen (a green or yellow one), the logo sits on
+ * On a coloured card where the brand orange can't be seen (a green or yellow one), the logo sits on
  * its own dark badge. White and pale grey paper keep the official light logo, as in assets/logo.
  */
 export function brandNeedsBadge(bg) {
   const c = parseColor(bg || '#000') || [0, 0, 0]
   const [mx, mn] = [Math.max(c[0], c[1], c[2]), Math.min(c[0], c[1], c[2])]
   const sat = mx ? (mx - mn) / mx : 0
-  return sat > 0.2 && contrast(BRAND.green, bg) < 2.2
+  return sat > 0.2 && contrast(BRAND.orange, bg) < 2.2
 }
 
 /**
- * The footer every card ends with: the official lockup (brand-green mark, "open" plus "Gym" in
- * brand green, as in assets/logo) and the site at the other end. `y` is the text's baseline.
+ * The footer every card ends with: the official lockup (brand-orange mark, "open" plus "Gym" in
+ * brand orange, as in assets/logo) and the site at the other end. `y` is the text's baseline.
  * Drawn left to right whatever the language: it is a logo, and a logo does not mirror.
  */
 // `badge`: the lockup on its dark badge whatever the paper, for a card that has no paper of its
@@ -132,12 +132,12 @@ export function drawBrand(ctx, { x, y, width, colors, family, size = 40, badge: 
     ctx.fill()
     lx = x + padX
   }
-  drawMark(ctx, lx, y - size * 0.36, markH, BRAND.green)
+  drawMark(ctx, lx, y - size * 0.36, markH, BRAND.orange)
   let tx = lx + markH * MARK_ASPECT + gap
   ctx.fillStyle = onDark ? BRAND.light : BRAND.dark
   ctx.fillText('Gym', tx, y)
   tx += ctx.measureText('Gym').width
-  ctx.fillStyle = BRAND.green
+  ctx.fillStyle = BRAND.orange
   ctx.fillText('On', tx, y)
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
   ctx.font = `600 ${Math.round(size * 0.72)}px ${family}`

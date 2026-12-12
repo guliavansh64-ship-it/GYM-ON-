@@ -5,9 +5,9 @@ library; the pages themselves are static files from `node scripts/routines/build
 
 | Route | What it does |
 |---|---|
-| `POST api/preview` | `{ link }` or `{ plan }`: reads an openGym routine link or plan file and returns the days with exercise names, or the problems |
+| `POST api/preview` | `{ link }` or `{ plan }`: reads a GymOn routine link or plan file and returns the days with exercise names, or the problems |
 | `POST api/submit` | the submit form: plan + title, description, credit, language, tags, optional cover photo (base64). Checked with `checkRoutine` (the CI validator), stored in `pending/`, sent to Telegram |
-| `POST api/copy` | `{ id }`: one "Copy to openGym" (counted once per visitor per routine per day) |
+| `POST api/copy` | `{ id }`: one "Copy to GymOn" (counted once per visitor per routine per day) |
 | `GET api/stats` | `{ copies: { id: n } }`, what "Most copied" sorts by |
 | `GET api/health` | `{ ok: true }` |
 
@@ -51,7 +51,7 @@ key as `ROUTINES_MOD_KEY`) asks `api/mod/pending` every minute, posts each new s
 Approve and Reject, and sends the decision to `api/mod/decide`. Telegram then only gets a one-line
 note without buttons. The bot asks instead of being told, so a post that fails is made on the next
 round. Approve and Reject do exactly what the Telegram buttons did. The owner's dashboard
-(`hq`, openGym tab) lists, edits and deletes what is pending or approved.
+(`hq`, GymOn tab) lists, edits and deletes what is pending or approved.
 
 | Route (header `x-mod-key`) | What it does |
 |---|---|

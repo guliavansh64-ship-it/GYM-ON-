@@ -28,14 +28,18 @@ describe('seasonNow', () => {
   })
 
   it('notifies subscribers automatically at local midnight rollover', () => {
+    const today = new Date()
+    const before = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 23, 59, 55)
+    const after = new Date(before.getTime() + 7000)
+    const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     vi.useFakeTimers()
     try {
-      vi.setSystemTime(new Date(2026, 11, 11, 23, 59, 55))
+      vi.setSystemTime(before)
       let changes = 0
       const unsub = subscribeSeasonClock(() => { changes++ })
-      expect(getSeasonDaySnapshot()).toContain('2026-12-11')
+      expect(getSeasonDaySnapshot()).toContain(dayKey(before))
       vi.advanceTimersByTime(7000)
-      expect(getSeasonDaySnapshot()).toContain('2026-12-12')
+      expect(getSeasonDaySnapshot()).toContain(dayKey(after))
       expect(changes).toBe(1)
       unsub()
     } finally {

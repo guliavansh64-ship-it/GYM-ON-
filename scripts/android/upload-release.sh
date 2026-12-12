@@ -11,8 +11,8 @@ TAG=${1:?tag, e.g. v1.4.6}; OUT=${2:?folder with the built files}
 VER=${TAG#v}
 cd "$(dirname "$0")/../.."
 shopt -s nullglob
-apks=("$OUT"/openGym-*"$VER".apk)
-[ ${#apks[@]} -gt 0 ] || { echo "no openGym-*$VER.apk in $OUT"; exit 1; }
+apks=("$OUT"/GymOn-*"$VER".apk)
+[ ${#apks[@]} -gt 0 ] || { echo "no GymOn-*$VER.apk in $OUT"; exit 1; }
 files=("$OUT/SHA256SUMS")
 for apk in "${apks[@]}"; do
   [ -f "$apk.sha256" ] || { echo "$(basename "$apk").sha256 is missing in $OUT (build-release.sh and build-wear.sh write it)"; exit 1; }

@@ -17,7 +17,7 @@ import ch.duartesantos.opengym.wear.Hex
 import ch.duartesantos.opengym.wear.WatchSettings
 
 /*
- * openGym on the wrist, the same look as the Apple Watch (ios/App/Watch/Theme.swift): the app's
+ * GymOn on the wrist, the same look as the Apple Watch (ios/App/Watch/Theme.swift): the app's
  * dark tokens (frontend/src/index.css), black page, grey surfaces one step up, and the accent the
  * app wears (the phone sends it, WatchSettings.accent/onAccent) only on the one thing to press.
  * Numbers big, tabular and bold; targets 48 dp or more.
@@ -25,10 +25,11 @@ import ch.duartesantos.opengym.wear.WatchSettings
  * Always On (ambient): no lit fills, only their outlines, the text a little dimmer, nothing moves.
  */
 object Og {
-    /** The brand's green (#a3e635, a new profile's accent since 1.4.5), until the phone has said which one it wears. */
-    val Green = Color(0xFFA3E635)
-    /** The brand's near-black (#0c0e12): what reads on the green. */
-    val OnGreen = Color(0xFF0C0E12)
+    /** Semantic green (records and positive status), separate from the orange brand accent. */
+    val Green = Color(0xFF30D158)
+    /** GymOn orange, used until the phone sends a personal accent. */
+    val BrandOrange = Color(0xFFFF7A1A)
+    val OnAccent = Color(0xFF080B10)
     val Orange = Color(0xFFFF9F0A)
     val Red = Color(0xFFFF453A)
     val Yellow = Color(0xFFFFD60A)
@@ -54,7 +55,7 @@ object Og {
 }
 
 /** The accent and the ink on it, as the phone sends them; the brand's green and near-black until it has. */
-data class Accent(val accent: Color = Og.Green, val on: Color = Og.OnGreen) {
+data class Accent(val accent: Color = Og.BrandOrange, val on: Color = Og.OnAccent) {
     companion object {
         fun of(s: WatchSettings): Accent {
             val a = Hex.argb(s.accent) ?: return Accent()

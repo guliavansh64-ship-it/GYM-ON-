@@ -1,9 +1,9 @@
 // The accent colour: one of the presets (lib/format.js ACCENTS) or a colour of the user's own.
 //
-// Stored as two synced settings: `accent` names the choice ('lime', 'sky', … or 'custom') and
+// Stored as two synced settings: `accent` names the choice ('brand', 'lime', 'sky', … or 'custom') and
 // `accentCustom` keeps the user's own colour as '#rrggbb', also while a preset is picked, so
 // going back to it brings the same colour back. An app from before this knows no 'custom' and
-// draws its default green (App.jsx falls back on any key it does not know), and leaves
+// draws its own default (App.jsx falls back on any key it does not know), and leaves
 // `accentCustom` alone like any other key it does not read.
 //
 // Nothing here trusts the stored value: it comes from other devices, backups and the server, and
@@ -16,14 +16,8 @@
 // A grey goes further, so it never looks like a switched-off button (THEMES below, accent.test.js).
 import { ACCENTS, ACCENT_INK } from './format.js'
 
-// Two defaults since 1.4.5, when the app took on the logo's green:
-// - NEW_ACCENT is what a profile started from nothing on a device wears (useStore freshState and
-//   restartedState, the demo). It is written into that copy, so it travels with it like a pick.
-// - DEFAULT_ACCENT is what every other copy draws when it carries no usable choice: one saved
-//   before accents existed, a server document, a backup, another profile, junk. Every loaded copy
-//   is laid over useStore's DEF, whose accent is this, so a profile that never picked one keeps the
-//   iOS green it always had and nothing changes under anyone on an update (accent.migration.test.js).
-//   An older app reading 'brand' does not know it and draws its own default, this same green.
+// A fresh profile starts on GymOn orange. A profile with no saved choice keeps its previous
+// Classic green default; explicit preset keys and custom colours remain intact.
 export const NEW_ACCENT = 'brand'
 export const DEFAULT_ACCENT = 'lime'
 export const CUSTOM = 'custom'

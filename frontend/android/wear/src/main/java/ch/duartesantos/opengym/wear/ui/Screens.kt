@@ -376,24 +376,21 @@ private fun Stat(n: Int, label: String) {
     }
 }
 
-/** The logo mark (assets/logo/opengym-mark.svg) in brand green, for a screen with nothing else to show. */
+/** GymOn mascot mark for a screen with nothing else to show. */
 @Composable
 fun LogoMark() {
-    androidx.compose.foundation.Canvas(Modifier.size(60.dp, (60f * 174f / 352f).dp)) {
-        val s = size.width / 352f
-        val green = androidx.compose.ui.graphics.Color(0xFFA3E635)
-        // x, y, width, height on the mark's own 352 x 174 grid: square corners, these exact proportions.
-        for (r in arrayOf(floatArrayOf(0f, 73f, 352f, 28f), floatArrayOf(0f, 30f, 36f, 114f), floatArrayOf(51f, 0f, 47f, 174f),
-                floatArrayOf(254f, 0f, 47f, 174f), floatArrayOf(316f, 30f, 36f, 114f))) {
-            drawRect(green, androidx.compose.ui.geometry.Offset(r[0] * s, r[1] * s), androidx.compose.ui.geometry.Size(r[2] * s, r[3] * s))
-        }
-    }
+    Image(
+        painter = androidx.compose.ui.res.painterResource(ch.duartesantos.opengym.wear.R.drawable.ic_launcher_foreground),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.size(58.dp),
+    )
 }
 
-/** "openGym 1.4.5 (10032)", small at the end of the start screen: which build is on the watch. */
+/** GymOn build and version, small at the end of the start screen. */
 @Composable
 fun VersionLine() {
-    Text("openGym ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Og.Label3, fontSize = 12.sp,
+    Text("GymOn ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Og.Label3, fontSize = 12.sp,
         modifier = Modifier.padding(top = 6.dp).semantics { contentDescription = "" })
 }
 

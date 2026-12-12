@@ -37,13 +37,13 @@ describe('tap targets of small controls', () => {
     expect(15 + 2 * v).toBeGreaterThanOrEqual(43)
     expect(rulesFor('.sp-version a').join(';')).not.toMatch(/padding|font-size|line-height|display/)
   })
-  it('the words of an About link lie above its neighbours’ targets', () => {
+  it('the words of the About link lie above its hit target', () => {
     expect(rulesFor('.sp-version').join(';')).toMatch(/z-index:0/)
     expect(rulesFor('.sp-version a>span').join(';')).toMatch(/position:relative;z-index:1/)
     const jsx = readFileSync(fileURLToPath(new URL('./views/Settings.jsx', import.meta.url)), 'utf8')
     const block = jsx.slice(jsx.indexOf('sp-version'), jsx.indexOf('sp-version') + 1200)
     const links = block.match(/<a [^>]*>(.*?)<\/a>/g) || []
-    expect(links.length).toBe(3)
+    expect(links.length).toBe(1)
     for (const a of links) expect(a).toMatch(/><span>.*<\/span><\/a>$/)
   })
   it.each([

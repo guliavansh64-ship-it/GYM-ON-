@@ -1987,6 +1987,7 @@ export const PT_BR_OVERRIDES = {
   'Green': 'Verde',
   'Blue': 'Azul',
   'Orange': 'Laranja',
+  'GymOn orange': 'GymOn Laranja',
   'Purple': 'Roxo',
   'Pink': 'Rosa',
   'Red': 'Vermelho',

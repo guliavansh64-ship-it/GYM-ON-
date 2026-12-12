@@ -2,7 +2,7 @@ import SwiftUI
 import WatchKit
 
 /*
- * openGym's look on the wrist: the app's dark theme (frontend/src/index.css) as Swift tokens, and
+ * GymOn's look on the wrist: the app's dark theme (frontend/src/index.css) as Swift tokens, and
  * the few controls every screen shares. Black page, grey surfaces one step up, the accent only on
  * the one thing to press. The accent is the app's own, as the phone sends it (WatchSettings.accent),
  * handed down as an environment value so a change on the phone recolours every screen at once.
@@ -11,12 +11,12 @@ import WatchKit
  * screen is updated rarely then and every lit pixel costs.
  */
 enum Theme {
-    /// The brand's green (#a3e635, the logo's and a new profile's accent since 1.4.5), until the
-    /// phone has said which accent it wears. It is light, so the ink on it is near-black (onAccent).
-    static let green = Color(red: 0xa3 / 255, green: 0xe6 / 255, blue: 0x35 / 255)
-    static let accent = green
-    /// The brand's near-black (#0c0e12): what reads on the green.
-    static let onGreen = Color(red: 0x0c / 255, green: 0x0e / 255, blue: 0x12 / 255)
+    /// Semantic success green; it is not the GymOn brand accent.
+    static let green = Color(red: 0x30 / 255, green: 0xd1 / 255, blue: 0x58 / 255)
+    /// GymOn orange, until the phone has said which personal accent it wears.
+    static let accent = Color(red: 0xff / 255, green: 0x7a / 255, blue: 0x1a / 255)
+    /// Near-black ink on the orange brand accent.
+    static let onAccent = Color(red: 0x08 / 255, green: 0x0b / 255, blue: 0x10 / 255)
     static let orange = Color(red: 1, green: 0x9f / 255, blue: 0x0a / 255)
     static let red = Color(red: 1, green: 0x45 / 255, blue: 0x3a / 255)
     static let yellow = Color(red: 1, green: 0xd6 / 255, blue: 0x0a / 255)
@@ -38,8 +38,8 @@ enum Theme {
     static let tap: CGFloat = 44
 }
 
-private struct AccentKey: EnvironmentKey { static let defaultValue: Color = Theme.green }
-private struct OnAccentKey: EnvironmentKey { static let defaultValue: Color = Theme.onGreen }
+private struct AccentKey: EnvironmentKey { static let defaultValue: Color = Theme.accent }
+private struct OnAccentKey: EnvironmentKey { static let defaultValue: Color = Theme.onAccent }
 
 extension EnvironmentValues {
     /// The app's accent, as the phone sends it.
@@ -55,7 +55,7 @@ extension EnvironmentValues {
 }
 
 extension Color {
-    /// "#a3e635" as a colour, nil for anything else (WatchCore's Hex).
+    /// "#ff7a1a" as a colour, nil for anything else (WatchCore's Hex).
     init?(hex: String?) {
         guard let c = Hex.rgb(hex) else { return nil }
         self.init(red: c.r, green: c.g, blue: c.b)

@@ -10,7 +10,7 @@ import AuthenticationServices
  *
  * Usage from JS:
  *   const OidcBrowser = registerPlugin('OidcBrowser');
- *   await OidcBrowser.open({ url });   // { url: 'opengym://oidc?...' }; rejects 'cancelled' or 'failed'
+ *   await OidcBrowser.open({ url });   // { url: 'gymon://oidc?...' }; rejects 'cancelled' or 'failed'
  */
 @objc(OidcBrowserPlugin)
 public class OidcBrowserPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPresentationContextProviding {

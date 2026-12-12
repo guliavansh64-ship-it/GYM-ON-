@@ -48,10 +48,10 @@
   --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
   --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
 
-  /* accent (per-account, synced) */
-  --acc:  var(--green);
-  --acc-2:#248a3d;
-  --on-acc:#000000;
+  /* GymOn orange until a saved profile accent is applied; old profiles resolve to Classic green. */
+  --acc:  #ff7a1a;
+  --acc-2:#e36300;
+  --on-acc:#080b10;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
   /* The accent as text, an icon or a focus ring: the accent itself in the dark theme. In the light
@@ -136,19 +136,17 @@
   --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
   --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
   --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc-2:#248a3d;
+  --acc:#a84c0c;
+  --acc-2:#873a09;
   --on-acc:#ffffff;
+  --acc-ink:#a84c0c;
 }
 
-/* The brand's own green, the logo's #a3e635 (1.4.5, the default for a new profile). Far lighter than
-   the system colours, so everything filled with it carries the brand's near-black (#0c0e12, 12.8:1)
-   and a switch's white knob gets its hairline ring. With this accent the status green (a done day,
-   a tick, the green settings tiles) is the same green, so the screen shows one green, not two; a
-   glyph on a green tile turns dark with it (--on-green, below). In the light theme the fill steps to
-   #84cc16, the next shade of the same lime, which still reads on white, and text takes #4a7a0e
-   (4.6:1 on the page, 5.2:1 on a card). */
-:root[data-accent="brand"] { --acc:#a3e635; --acc-2:#84cc16; --on-acc:#0c0e12; --knob-ring:rgba(0,0,0,.28); --green:#a3e635; --on-green:#0c0e12 }
-:root[data-theme="light"][data-accent="brand"] { --acc:#84cc16; --acc-2:#65a30d; --green:#84cc16; --green-ink:#4a7a0e; --win-ink:#4a7a0e }
+/* GymOn orange is the branded accent. On dark surfaces the bright orange carries near-black
+   text; on light surfaces a deeper orange keeps both accent words and filled controls readable.
+   Semantic success colours remain green, and personal accent presets remain independent. */
+:root[data-accent="brand"] { --acc:#ff7a1a; --acc-2:#e36300; --on-acc:#080b10; --knob-ring:transparent }
+:root[data-theme="light"][data-accent="brand"] { --acc:#a84c0c; --acc-2:#873a09; --on-acc:#fff; --acc-ink:#a84c0c }
 /* the other accents: Apple's system colours, so a recolour never looks off-system */
 :root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
 :root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
@@ -161,7 +159,7 @@
 /* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
    colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
    in both themes (redesign 1.4.5, P12). */
-:root[data-theme="light"][data-accent="brand"] { --acc-ink:#4a7a0e }
+:root[data-theme="light"][data-accent="brand"] { --acc-ink:#a84c0c }
 :root[data-theme="light"][data-accent="lime"]  { --acc-ink:#1a7f37 }
 :root[data-theme="light"][data-accent="sky"]   { --acc-ink:#0062cc }
 :root[data-theme="light"][data-accent="orange"]{ --acc-ink:#a85200 }
@@ -171,14 +169,11 @@
 :root[data-theme="light"][data-accent="teal"]  { --acc-ink:#0071a4 }
 :root[data-theme="light"][data-accent="gold"]  { --acc-ink:#8f5e00 }
 /* Label colour on a filled accent button is picked per accent by measured contrast,
-   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
-   the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
-   DEFAULT accent, so every primary button in light mode was failing. Black scores
-   9.46 / 8.16 there. Blue, purple, pink and red keep white (3.5–4.1:1), which both
-   passes and matches the platform convention. */
+   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). The dark
+   orange uses near-black; the light-surface accessible orange uses white. */
 :root[data-theme="light"][data-accent="lime"],
 :root[data-theme="light"][data-accent="teal"]  { --on-acc:#000 }
-:root[data-theme="light"][data-accent="brand"] { --on-acc:#0c0e12 }
+:root[data-theme="light"][data-accent="brand"] { --on-acc:#fff }
 :root[data-theme="light"][data-accent="sky"],
 :root[data-theme="light"][data-accent="violet"],
 :root[data-theme="light"][data-accent="pink"],
@@ -215,8 +210,8 @@ input,textarea,[contenteditable]{caret-color:var(--acc-ink)}
     --label-dim:var(--label-2);
     --sep:rgba(60,60,67,.6); --sep-op:rgba(60,60,67,.5);
   }
-  /* The brand's green keeps its own shades; its words go one step deeper (7:1 on white). */
-  :root[data-theme="light"][data-accent="brand"]{ --green-ink:#3f6212; --acc-ink:#3f6212; --win-ink:#3f6212 }
+  /* The darker orange ink clears 7:1 on light paper in increased-contrast mode. */
+  :root[data-theme="light"][data-accent="brand"]{ --acc:#873a09; --acc-2:#6f2f07; --acc-ink:#873a09; --on-acc:#fff }
 }
 
 /* ---------------------------------------------------------------- reset -- */
@@ -999,9 +994,9 @@ h4.sec{
    rows before that). So a strip never scrolls vertically (overflow-y:hidden), keeps its sideways
    overscroll to itself, and leaves both pan axes to the browser: a sideways swipe scrolls the
    strip, a vertical one that starts on it scrolls the page (pan-x alone used to swallow that). */
-.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row{
+.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row,.adm-tabs{
   overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y}
-:is(.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-chips,.pcard-tabs,.chips-row) :is(.chip,button)::before{top:0;bottom:0}
+:is(.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-chips,.pcard-tabs,.chips-row,.adm-tabs) :is(.chip,button)::before{top:0;bottom:0}
 /* The chip hit-area (.chip::before, inset:-6px) must not poke out of the strip vertically:
    overflow-x:auto makes overflow-y auto as well, and that 6px of positioned overflow gave
    the 32px row a 36px scroll height — a diagonal swipe, wheel or drag then scrolled the
@@ -4826,9 +4821,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .brand-lockup{display:inline-flex;align-items:center;gap:.28em;font-weight:800;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;unicode-bidi:isolate;direction:ltr}
 .brand-lockup-img{display:inline-block;height:1.25em;width:1.25em;border-radius:22%;object-fit:cover;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .brand-lockup-open{color:#eef1f6}
-.brand-lockup-gym{color:#ff6b00}
+.brand-lockup-gym{color:#ff7a1a}
 :root[data-theme="light"] .brand-lockup-open{color:#12151b}
-.gymon-season-pill{display:inline-flex;align-items:center;margin-inline-start:.45em;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.2;vertical-align:middle;background:color-mix(in srgb,var(--pill-hex,#ff6b00) 18%,transparent);color:var(--pill-hex,#ff6b00);border:1px solid color-mix(in srgb,var(--pill-hex,#ff6b00) 40%,transparent)}
+.gymon-season-pill{display:inline-flex;align-items:center;margin-inline-start:.45em;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.2;vertical-align:middle;background:var(--surface-2);background:color-mix(in srgb,var(--pill-hex,#ff7a1a) 18%,transparent);color:var(--pill-hex,#ff7a1a);border:1px solid var(--sep);border:1px solid color-mix(in srgb,var(--pill-hex,#ff7a1a) 40%,transparent)}
 
 /* GymOn seasonal & festival logo picker (Settings → Look & Home / Seasonal themes) */
 .gymon-logo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -4837,8 +4832,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .gymon-logo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (min-width:480px){.gymon-logo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gymon-logo-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-2);color:var(--label);cursor:pointer;text-align:center;transition:border-color .15s,background .15s,transform .1s}
-.gymon-logo-tile:hover{border-color:color-mix(in srgb,var(--tile-hex,var(--acc)) 55%,transparent)}
-.gymon-logo-tile.on{border-color:var(--tile-hex,var(--acc));background:color-mix(in srgb,var(--tile-hex,var(--acc)) 14%,var(--surface-2));box-shadow:0 0 0 1px var(--tile-hex,var(--acc)) inset}
+.gymon-logo-tile:hover{border-color:var(--acc);border-color:color-mix(in srgb,var(--tile-hex,var(--acc)) 55%,transparent)}
+.gymon-logo-tile.on{border-color:var(--tile-hex,var(--acc));background:var(--surface-3);background:color-mix(in srgb,var(--tile-hex,var(--acc)) 14%,var(--surface-2));box-shadow:0 0 0 1px var(--tile-hex,var(--acc)) inset}
 .gymon-logo-tile img{width:48px;height:48px;border-radius:11px;object-fit:cover}
 .gymon-logo-tile-name{font-size:11px;font-weight:600;line-height:1.2}
 .gymon-logo-tile-win{font-size:10px;color:var(--label-3);line-height:1.15}

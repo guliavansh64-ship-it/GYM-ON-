@@ -1,0 +1,30 @@
+{
+  "name": "GymOn",
+  "palette": {
+    "brand orange": {
+      "hex": "#ff7a1a",
+      "use": "Mascot, logo, and brand highlights on dark surfaces."
+    },
+    "accessible orange": {
+      "hex": "#a84c0c",
+      "use": "Orange text on white or light surfaces; contrast ratio exceeds 4.5:1."
+    },
+    "ink": {
+      "hex": "#080b10",
+      "use": "Dark backgrounds."
+    },
+    "surface": {
+      "hex": "#11151b",
+      "use": "Panels and cards on dark backgrounds."
+    },
+    "light": {
+      "hex": "#f4f6fa",
+      "use": "Text on dark backgrounds."
+    },
+    "muted": {
+      "hex": "#a2a9b5",
+      "use": "Secondary text on dark backgrounds."
+    }
+  },
+  "note": "The app also offers personal accent colours; those do not change the GymOn logo or mascot."
+}

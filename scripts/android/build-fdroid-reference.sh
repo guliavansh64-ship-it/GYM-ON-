@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds and signs openGym-FDroid-<version>.apk, the reference APK for F-Droid's reproducible
+# Builds and signs GymOn-FDroid-<version>.apk, the reference APK for F-Droid's reproducible
 # build (fdroiddata: metadata/ch.duartesantos.opengym.yml, "Binaries" + AllowedAPKSigningKeys).
-# F-Droid builds the fdroid flavour from the tag, copies our signature onto its own unsigned APK
-# and ships it only if that verifies, so the APK it ships is signed with our key and installs
-# over the GitHub APK and back (same applicationId, same key).
+# F-Droid builds the fdroid flavour from the tag and copies our signature onto its unsigned APK.
+# Its established applicationId is retained so F-Droid installs can update in place; it is now a
+# separate Android package from the rebranded Play/sideload builds (com.gymon.app).
 #
 # The build has to be byte for byte the one F-Droid makes, so it runs in a fresh clone of the
 # tag with the recipe's steps and nothing from this machine: the Wear OS module deleted,
@@ -40,7 +40,7 @@ if [ -n "${FDROID_UNSIGNED:-}" ]; then
 fi
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 mkdir -p "$OUT"
-NAME="openGym-FDroid-$VER.apk"
+NAME="GymOn-FDroid-$VER.apk"
 "$BT/apksigner" sign --alignment-preserved --v1-signing-enabled false \
   --ks "$KS" --ks-pass "file:$PASS" --ks-key-alias "$ALIAS" --out "$OUT/$NAME" "$UNSIGNED"
 rm -f "$OUT/$NAME.idsig"

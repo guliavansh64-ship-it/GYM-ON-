@@ -130,7 +130,7 @@ struct WidgetView: View {
             } else {
                 ZStack {
                     AccessoryWidgetBackground()
-                    OpenGymLogo().fill(OpenGymLogo.green).padding(10)
+                    GymOnMark().fill(GymOnMark.orange).padding(10)
                 }
             }
         case .accessoryInline:
@@ -187,7 +187,7 @@ struct WidgetView: View {
                     }
                 } else {
                     HStack(spacing: 6) {
-                        OpenGymLogo().fill(OpenGymLogo.green).frame(width: 26, height: 13)
+                        GymOnMark().fill(GymOnMark.orange).frame(width: 26, height: 13)
                         BrandWord().font(.headline)
                     }
                 }
@@ -242,18 +242,18 @@ struct LauncherView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                OpenGymLogo().fill(OpenGymLogo.green).padding(9)
+                GymOnMark().fill(GymOnMark.orange).padding(9)
             }
         case .accessoryCorner:
-            OpenGymLogo()
-                .fill(OpenGymLogo.green)
+            GymOnMark()
+                .fill(GymOnMark.orange)
                 .padding(4)
                 .widgetLabel { Text(verbatim: "GymOn") }
         case .accessoryInline:
             Text(verbatim: "GymOn")
         default:
             HStack(spacing: 8) {
-                OpenGymLogo().fill(OpenGymLogo.green).frame(width: 30, height: 15)
+                GymOnMark().fill(GymOnMark.orange).frame(width: 30, height: 15)
                 VStack(alignment: .leading, spacing: 0) {
                     BrandWord().font(.headline)
                     if entry.state.mode == "today" {
@@ -281,9 +281,9 @@ struct OpenGymLauncher: Widget {
 }
 
 
-/// "Gym" plus "On" in brand green, the wordmark of the logo (assets/logo).
+/// "Gym" plus "On" in brand orange, the wordmark of the logo (assets/logo).
 struct BrandWord: View {
     var body: some View {
-        Text(verbatim: "Gym") + Text(verbatim: "On").foregroundColor(OpenGymLogo.green)
+        Text(verbatim: "Gym") + Text(verbatim: "On").foregroundColor(GymOnMark.orange)
     }
 }

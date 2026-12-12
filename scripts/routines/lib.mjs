@@ -224,7 +224,7 @@ export function checkRoutine(raw, { slug, source, cat, starters = {}, coverInfo 
     if (s.length > max) say(`"${field}" is too long (${s.length} of ${max} characters)`)
     if (CTRL.test(s)) say(`"${field}" has control characters in it`)
     if (!links && LINKISH.test(s)) say(`"${field}" can't hold links (put yours in author.url)`)
-    if (ours && s.includes('—')) say(`"${field}": no em dashes in openGym's own copy`)
+    if (ours && s.includes('—')) say(`"${field}": no em dashes in GymOn's own copy`)
     return s
   }
 
@@ -299,7 +299,7 @@ export function checkRoutine(raw, { slug, source, cat, starters = {}, coverInfo 
         if (!isMap(x)) { say(`${at}: must be { "id", "sets", "reps" }`); return }
         for (const k of Object.keys(x)) if (!EX_KEYS.includes(k)) say(`${at}: unknown field "${k}"`)
         const e = cat?.has(x.id) ? cat.get(x.id) : null
-        if (!e) { say(`${at}: "${x.id}" is not in the openGym catalogue (catalogue/exercises/)`); return }
+        if (!e) { say(`${at}: "${x.id}" is not in the GymOn catalogue (catalogue/exercises/)`); return }
         const label = `${at} (${e.n})`
         if (!intIn(x.sets, LIMITS.sets)) say(`${label}: "sets" is ${LIMITS.sets[0]} to ${LIMITS.sets[1]}`)
         const hasReps = x.reps != null, hasSec = x.sec != null
@@ -485,18 +485,18 @@ const MAX_JSON = 256 * 1024
 /** A routine link's payload back to its bundle (Node side of routine-link.js decodePayload). */
 export function decodePayload(p) {
   const m = /^(\d{1,4})\.([a-z])\.([A-Za-z0-9_-]+)$/.exec(String(p || '').trim())
-  if (!m || p.length > MAX_PAYLOAD || m[1] !== '1') throw new Error('That link is not an openGym routine link, or it is cut off.')
+  if (!m || p.length > MAX_PAYLOAD || m[1] !== '1') throw new Error('That link is not a GymOn routine link, or it is cut off.')
   let bytes = Buffer.from(m[3].replace(/-/g, '+').replace(/_/g, '/'), 'base64')
   if (m[2] === 'd') {
     try { bytes = zlib.inflateRawSync(bytes, { maxOutputLength: MAX_JSON }) } catch { throw new Error('That link is cut off or garbled.') }
-  } else if (m[2] !== 'j') throw new Error('That link is from a newer openGym than this page knows.')
+  } else if (m[2] !== 'j') throw new Error('That link is from a newer GymOn than this page knows.')
   try { return JSON.parse(bytes.toString('utf8')) } catch { throw new Error('That link is cut off or garbled.') }
 }
 
-/** The payload of an https://opengym.ch/r#… or opengym://r#… link, or null. */
+/** The payload of a GymOn link (`gymon://r#…`, legacy `opengym://r#…` or opengym.ch/r#…), or null. */
 export function payloadFromLink(s) {
   const t = String(s || '').trim()
-  const m = /^(?:https:\/\/(?:www\.)?opengym\.ch\/r\/?|opengym:\/\/r\/?)#(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t) || /#\/r\/(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t)
+  const m = /^(?:https:\/\/(?:www\.)?opengym\.ch\/r\/?|(?:gymon|opengym):\/\/r\/?)#(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t) || /#\/r\/(\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+)$/.exec(t)
   return m ? m[1] : null
 }
 
@@ -505,7 +505,7 @@ export function payloadFromLink(s) {
  * Throws an Error with a sentence for people when it can't be one (custom exercises, not a plan).
  */
 export function sessionsFromPlan(data, cat) {
-  if (!isMap(data) || !data.opengym_plan || !Array.isArray(data.routines)) throw new Error('That is not an openGym plan file or routine link.')
+  if (!isMap(data) || !data.opengym_plan || !Array.isArray(data.routines)) throw new Error('That is not a GymOn plan file or routine link.')
   const customs = new Map((Array.isArray(data.customEx) ? data.customEx : []).filter(isMap).map(c => [c.id, c.n || 'a custom exercise']))
   const routines = data.routines.filter(r => isMap(r) && Array.isArray(r.ex) && r.ex.length).slice(0, LIMITS.sessions)
   if (!routines.length) throw new Error('That plan has no routines with exercises in it.')
@@ -514,7 +514,7 @@ export function sessionsFromPlan(data, cat) {
     name: (typeof r.name === 'string' && r.name.trim() ? r.name.trim() : `Day ${i + 1}`).slice(0, LIMITS.sessionName),
     exercises: r.ex.slice(0, LIMITS.exercises).map(e => {
       if (!isMap(e)) throw new Error('One of the exercises in that plan is broken.')
-      if (customs.has(e.id) || !cat.has(e.id)) throw new Error(`"${customs.get(e.id) || e.id}" is a custom exercise. Swap it for one from the openGym list, then share again.`)
+      if (customs.has(e.id) || !cat.has(e.id)) throw new Error(`"${customs.get(e.id) || e.id}" is a custom exercise. Swap it for one from the GymOn list, then share again.`)
       const sets = Math.min(10, Math.max(1, Number.isInteger(e.sets) ? e.sets : 3))
       const rest = Number.isInteger(e.restSec) && e.restSec > 0 ? Math.min(600, e.restSec) : null
       const note = typeof e.note === 'string' && e.note.trim() ? e.note.trim().slice(0, LIMITS.exNote) : null

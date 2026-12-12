@@ -37,8 +37,8 @@ describe('presents kept for good', () => {
     expect(mergeStates(b, a).prizes).toEqual(['xmas-icon-2026', 'festive-flame'])
   })
 
-  it('2026: a present every Saturday, the 5th, 12th and 19th; later years keep the flame', () => {
-    expect([5, 12, 19].map(d => presentFor(d, 2026))).toEqual(['nutrition', 'icon', 'flame'])
+  it('2026: the icon and flame are presents; later years keep the flame', () => {
+    expect([5, 12, 19].map(d => presentFor(d, 2026))).toEqual([null, 'icon', 'flame'])
     expect(doorFor(12, 2026)).toMatchObject({ kind: 'present', present: 'icon' })
     expect(presentFor(12, 2027)).toBeNull()
     expect(presentFor(19, 2027)).toBe('flame')

@@ -57,7 +57,8 @@ export function parseTagUrl(raw) {
   let u
   try { u = new URL(raw.trim()) } catch { return null }
   const proto = u.protocol.toLowerCase()
-  if (proto !== SCHEME + ':') return null
+  // Tags written before the GymOn rename remain usable; every new tag uses SCHEME above.
+  if (proto !== SCHEME + ':' && proto !== 'opengym:') return null
   // gymon://nfc?…, gymon://checkin?start=1, gymon://start, gymon://exercise/<id>
   const host = (u.hostname || '').toLowerCase()
   const rest = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '')

@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>openGym sticker</title>
-<meta name="description" content="An openGym NFC sticker: tap it with openGym on your phone to start your workout or jump to an exercise.">
+<title>GymOn sticker</title>
+<meta name="description" content="A GymOn NFC sticker: tap it with GymOn on your phone to start your workout or jump to an exercise.">
 <meta name="theme-color" content="#000000">
-<!-- Where an openGym NFC sticker lands when the phone opens it in a browser (an iPhone until
-     opengym.ch is an associated domain of the app, or a phone without openGym). The app wrote
-     https://opengym.ch/nfc?...; this hands the same query to the app as opengym://nfc?...
+<!-- Where a GymOn NFC sticker lands when the phone opens it in a browser (an iPhone until
+     opengym.ch is an associated domain of the app, or a phone without GymOn). The app wrote
+     https://opengym.ch/nfc?...; this hands the same query to the app as gymon://nfc?...
      (frontend/src/lib/nfc-tags.js reads both). Nothing here reads or stores anything. -->
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -26,10 +26,10 @@
 <body>
 <main class="nfc">
   <img src="/icon-180.png" alt="" width="72" height="72">
-  <h1>This is an openGym sticker</h1>
-  <p>Tap it with openGym on your phone and it starts your workout, shows your gym code or jumps to an exercise.</p>
-  <a class="btn" id="open" href="opengym://nfc">Open in openGym</a>
-  <small>No openGym yet? <a href="/">Get it here</a>. It’s free and open source.</small>
+  <h1>This is a GymOn sticker</h1>
+  <p>Tap it with GymOn on your phone and it starts your workout, shows your gym code or jumps to an exercise.</p>
+  <a class="btn" id="open" href="gymon://nfc">Open in GymOn</a>
+  <small>No GymOn yet? <a href="/">Get it here</a>. It’s free and open source.</small>
 </main>
 <script>
 (function () {
@@ -39,7 +39,7 @@
     var v = q.get(k)
     if (v && /^[A-Za-z0-9_-]{1,64}$/.test(v)) out.set(k, v)
   })
-  var link = 'opengym://nfc' + (String(out) ? '?' + out : '')
+  var link = 'gymon://nfc' + (String(out) ? '?' + out : '')
   document.getElementById('open').href = link
   // Straight into the app where it is installed; the page stays as it is where it isn't.
   if (String(out) && /Android|iPhone|iPad/i.test(navigator.userAgent)) location.href = link

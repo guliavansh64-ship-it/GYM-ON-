@@ -12,15 +12,19 @@ const SERVER = readFileSync(new URL('../../../api/server.js', import.meta.url), 
 // ('admin.first-user') or one picked by a ternary slipped past that pattern and reached the
 // dashboard raw.
 const EVENTS = [...new Set([...SERVER.matchAll(/['"`]((?:auth|admin|media)\.[a-z0-9.-]+)['"`]/g)].map(m => m[1]))]
-const REASONS = [...new Set([...SERVER.matchAll(/msg: '([a-z-]+)'/g)].map(m => m[1]))]
+// `passkey` is also a success-proof label (`admin.auth.ok`), not a failure reason; auditLine shows it verbatim on successful rows.
+const REASONS = [...new Set([...SERVER.matchAll(/msg: '([a-z-]+)'/g)].map(m => m[1]))].filter(reason => reason !== 'passkey')
 
 describe('auditLabel', () => {
   it('has a sentence for every event the server emits', () => {
-    expect(EVENTS).toContain('admin.first-user')
     for (const ev of EVENTS) {
       expect(auditLabel(ev), ev).not.toBe(ev)
       expect(auditLabel(ev)).toMatch(/^[A-Z]/)
     }
+  })
+
+  it('keeps a sentence for a historical first-admin event', () => {
+    expect(auditLabel('admin.first-user')).toBe('Became admin as the first profile')
   })
 
   it('shows an unknown event raw instead of rendering undefined', () => {

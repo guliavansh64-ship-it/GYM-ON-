@@ -56,7 +56,7 @@ test('a good routine passes and comes back normalised', () => {
 
 test('an exercise the catalogue does not hold is refused', () => {
   const r = good(); r.sessions[0].exercises[0].id = '99999'
-  assert.match(check(r).problems.join('\n'), /not in the openGym catalogue/)
+  assert.match(check(r).problems.join('\n'), /not in the GymOn catalogue/)
 })
 
 test('silly numbers are refused', () => {
@@ -169,9 +169,10 @@ test('reading a plan file or link people submit', () => {
   assert.deepEqual(got.schedule, [[1, 0], [3, 1], [5, 0]])
   assert.deepEqual(got.sessions[0].exercises[0], { id: '0652', sets: 3, reps: 6, rest: 120 })
   assert.throws(() => sessionsFromPlan({ ...plan, customEx: [{ id: 'c1', n: 'My thing' }], routines: [{ id: 'r0', name: 'X', ex: [{ id: 'c1', sets: 3, reps: 5 }] }] }, cat), /custom exercise/)
-  assert.throws(() => sessionsFromPlan({ hello: 1 }, cat), /not an openGym plan/)
+  assert.throws(() => sessionsFromPlan({ hello: 1 }, cat), /not a GymOn plan/)
   assert.equal(payloadFromLink('https://evil.example/r#1.d.abc'), null)
-  assert.equal(payloadFromLink('opengym://r#1.j.e30'), '1.j.e30')
+  assert.equal(payloadFromLink('gymon://r#1.j.e30'), '1.j.e30')
+  assert.equal(payloadFromLink('opengym://r#1.j.e30'), '1.j.e30', 'the old scheme remains readable')
   assert.throws(() => decodePayload('1.d.' + Buffer.from(zlib.deflateRawSync(Buffer.alloc(400000, 32))).toString('base64url')), /cut off|garbled/)
   assert.equal(slugify('Pull-up bar basics!'), 'pull-up-bar-basics')
   assert.equal(slugify('Ganzkörper zu Hause'), 'ganzkorper-zu-hause')
@@ -184,6 +185,7 @@ test('the build writes pages, the app index, plan files and only the stills it s
   const out = path.join(tmp, 'site')
   const lite = path.join(tmp, 'lite.json')
   const r = build(parseArgs(['--out', out, '--lite', lite]))
+  assert.ok(r.routines.every(x => x.author.name !== 'openGym'), 'built-in and library author credit uses GymOn')
   const index = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8'))
   assert.equal(normalizeIndex(index).entries.length, index.routines.length)
   assert.ok(!index.routines.some(x => x.id.startsWith('starter/')), 'built-in plans stay out of the index')
@@ -196,7 +198,13 @@ test('the build writes pages, the app index, plan files and only the stills it s
   assert.equal(media.length, r.media)
   assert.ok(media.length < 400, 'never the whole catalogue')
   assert.ok(fs.existsSync(path.join(out, 'media/NOTICE.md')))
+  const listing = fs.readFileSync(path.join(out, 'index.html'), 'utf8')
+  assert.match(listing, /Getting one into GymOn/)
   const page = fs.readFileSync(path.join(out, 'pullup-bar-basics/index.html'), 'utf8')
+  assert.match(page, /<title>Pull-up bar basics by GymOn: free 3-day routine \| GymOn<\/title>/)
+  assert.match(page, /by <a[^>]*>GymOn<\/a>/)
+  assert.match(page, /<h2 id="copy-h">Copy to GymOn<\/h2>/)
+  assert.doesNotMatch(page, /by openGym/i)
   assert.match(page, /"@type":"ExercisePlan"/)
   assert.match(page, /<link rel="canonical" href="https:\/\/opengym.ch\/routines\/pullup-bar-basics\/">/)
   assert.match(page, /href="https:\/\/opengym.ch\/r#1\.d\./)
@@ -451,9 +459,11 @@ test('header: one line at every width, and the panels hang from the bar', () => 
   assert.match(css, /body::after \{[^}]*inset: var\(--nav-b, 54px\) 0 0/)
   assert.match(js, /setProperty\('--nav-b'/)
   assert.match(js, /document\.documentElement\.style\.overflow = open \? 'hidden' : ''/)
-  // One green: the brand's.
-  assert.match(css, /--acc: #a3e635;/)
-  assert.doesNotMatch(css + fs.readFileSync(path.join(ROOT, 'website/routines/routines.css'), 'utf8'), /#32d74b|#30d158|50, 215, 75/i)
+  // The routines site uses GymOn orange as its brand accent.
+  assert.match(css, /--acc: #ff7a1a;/)
+  const routinesCss = fs.readFileSync(path.join(ROOT, 'website/routines/routines.css'), 'utf8')
+  assert.doesNotMatch(css + routinesCss, /#32d74b|#30d158|50, 215, 75/i)
+  assert.doesNotMatch(routinesCss, /#a3e635|rgba\(\s*163,\s*230,\s*53/i, 'brand highlights use orange, not the retired lime')
   const compact = new Function(`${/const compact = [^\n]+/.exec(js)[0]}; return compact`)()
   assert.deepEqual([20358, 2141, 950, 1000].map(compact), ['20.4k', '2.1k', '950', '1k'])
 })
@@ -612,6 +622,7 @@ test('moderation message and helpers', () => {
   const text = moderationText({ sid: 'abcdefabcdef', slug: 'pullup-test', routine: { ...routine, title: '<b>x</b>' } }, { label: 'STAGING', cat })
   assert.match(text, /^<b>\[STAGING\]<\/b>/)
   assert.match(text, /&lt;b&gt;x&lt;\/b&gt;/)
+  assert.match(text, /New GymOn routine from opengym\.ch\/routines/)
   assert.match(text, /pull-up 3×6, rest 2:00/)
   assert.match(text, /\(Mon Fri\)/)
   assert.ok(text.length < 4096)

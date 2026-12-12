@@ -587,8 +587,8 @@ const PLAN_CSS = `
   .ticks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3pt; margin-top: 4pt; }
   .ticks i { display: block; width: 9pt; height: 9pt; border: 1px solid #c4c9d2; border-radius: 2pt; }
 
-  .ss { border-inline-start: 2.5pt solid var(--lime); padding-inline-start: 8pt; margin: 4pt 0; }
-  .ss-tag { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: var(--lime-ink); font-weight: 700; padding-top: 5pt; }
+  .ss { border-inline-start: 2.5pt solid var(--brand-ink); padding-inline-start: 8pt; margin: 4pt 0; }
+  .ss-tag { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); font-weight: 700; padding-top: 5pt; }
   .ss .ex:last-child { border-bottom: 0; }
 
   table.week th { width: 32%; text-transform: none; letter-spacing: 0; font-size: 9pt; color: var(--ink); font-weight: 600; padding: 4pt 8pt 4pt 0; border-bottom: 1px solid var(--rule-soft); }
